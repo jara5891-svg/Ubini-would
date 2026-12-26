@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>우비니 아일랜드</title>
+<meta name="description" content="우비니 캐릭터들이 사는 작은 섬에서 하루하루를 보내는 귀여운 힐링 생활 게임. 열매 따기, 낚시, 곤충 채집, 땅 파기, 꽃 키우기, 상점에 물건 팔기, 마을 기부로 광장 꾸미기를 한다. 파스텔톤 탑다운 2D 화면에 모바일 조이스틱과 키보드 조작. 섬마을 생활 시뮬레이션 장르.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="stat">💰 <b id="mo">0</b> 벨<br><span id="clk"></span></div>
+  <div id="tools"><button id="phb" aria-label="스마트폰"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="2" width="12" height="20" rx="3" fill="#3a3f55"/><rect x="8" y="5" width="8" height="12" rx="1" fill="#9fd8ff"/><circle cx="12" cy="19.5" r="1" fill="#fff"/></svg></button><button id="sndb" style="display:none" aria-label="소리">🔊</button><button id="dexb" aria-label="도감">📖</button><button id="bagb" aria-label="가방">🎒</button><button id="savb" style="display:none" aria-label="저장">💾</button><button id="hlpb" style="display:none" aria-label="도움말">❓</button></div>
+</div>
+<div id="toast"></div>
+
+<div id="pad"><div id="knob"></div></div>
+<div id="btns"><button id="bb"><span id="tl">✋</span><small id="tn">손</small></button><button id="ba">A</button></div>
+
+<div id="dlg"><b id="dn"></b><p id="dt"></p><i>▼</i></div>
+<div id="panel"><div class="card"><div class="ph"><span id="pt"></span><button id="pxb">✕</button></div><div id="pb"></div></div></div>
+<div id="fade"></div>
+
+<script src="js/boot.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
