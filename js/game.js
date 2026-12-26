@@ -1665,7 +1665,7 @@ function ghostFur3(){const [x,y]=plSpot(),ok=furOK(x,y),X=(x+.5)*TS;
  g.globalAlpha=.75;fur3(PL.fur,X,(y+1)*TS-4);g.globalAlpha=1;
  bb(X,(y+1)*TS-4,()=>{g.font='bold 11px Jua,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.45)';g.fillStyle='#fff';const t=ok?'A: 여기에 놓기':'여기엔 못 놓아요';g.strokeText(t,X,y*TS-26);g.fillText(t,X,y*TS-26)})}
 /* ---------- 3D 방 (건물 내부) ---------- */
-let RCm=null;const RCO={o:14,z:1.22,cy:.52,th:.98,h:230,back:60};
+let RCm=null;const RCO={o:14,z:1.2,cy:.72,th:.8,h:105,back:90};
 function rcBegin(RW,RH){if(camDirty){setupCam();camDirty=false}
  RCm={px:P.x,py:P.y,F:F,CY:CY,R:CAM.R,th:CAM.th,h:CAM.h,back:CAM.back,SN:SNT,CS:CST};CAM.th=RCO.th;CAM.h=RCO.h;CAM.back=RCO.back;SNT=Math.sin(CAM.th);CST=Math.cos(CAM.th);P.x=RW/2;P.y=RH+RCO.o;CAM.R=1e9;F=F*Math.min(1.25,340/RW)*RCO.z;CY=vh*RCO.cy+F*yc_(0,0)/zc_(0,0);
  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#2b2438';g.fillRect(0,0,vw,vh);begin3()}
