@@ -322,6 +322,7 @@ yaa:{ak:'야아옹 {I} 아옹 우야옹? (졸려서 못 움직여. {I} 하나만
 };
 function itemTxt(w){return `[${IT[w].e} ${IT[w].n}]`}
 function talk(v){
+ {const dx=v.x-P.x,dy=v.y-P.y,f=Math.atan2(-dy*(dx<0?-1:1),Math.abs(dx));tyaw=Math.max(-.5,Math.min(.5,f*.5));tfv=v}
  evt('talk',1,v.id);
  if(S.lv[v.id]&&!v.away){leaveTalk(v);return}
  say2(v.n,[pick(v.L)],()=>talkMenu(v))
@@ -1486,19 +1487,19 @@ function drawFlower(f){const x=(f.tx+.5)*TS,y=(f.ty+1)*TS-4;
  else{line(x,y-2,x,y-14,'#4a9a3a',2);ell(x-4,y-6,4,2,'#6cc36b');for(let i=0;i<5;i++){const a=i*1.256+T*.4;circ(x+Math.cos(a)*5,y-17+Math.sin(a)*5,3.6,f.c)}circ(x,y-17,3,'#fff6b0')}}
 
 /* ---------- 3인칭 원기둥 카메라 ---------- */
-const CAM={h:105,back:90,th:.8,R:1600,M:10};let tcam=0,tcT=0;
+const CAM={h:105,back:90,th:.8,R:1600,M:10};let tcam=0,tcT=0,tyaw=0,tfv=null,YS=0,YC=1,CFX=0,CFY=0;
 let SNT=Math.sin(CAM.th),CST=Math.cos(CAM.th);const MT=CAM.M*TS,GWt=(W+2*CAM.M)*TS,GHt=(H+2*CAM.M)*TS;
 let F=1,CY=0,CXs=0,ZR=null,HR=0,GR=null,ZP=2400;
 const zc_=(h,z)=>-(h-CAM.h)*SNT+(z+CAM.back)*CST;
 const yc_=(h,z)=>(h-CAM.h)*CST+(z+CAM.back)*SNT;
 function setupCam(){
- const sc=Math.max(1.2,Math.min(vw/(8*TS),3.2))*(1+.3*tcam);
- F=zc_(0,0)*sc;CXs=vw/2;CY=vh*(.64-.30*tcam)+F*yc_(0,0)/zc_(0,0);
+ const sc=Math.max(1.2,Math.min(vw/(8*TS),3.2))*(1+.0*tcam);
+ F=zc_(0,0)*sc;CXs=vw/2;CY=vh*(.64-.1*tcam)+F*yc_(0,0)/zc_(0,0);
  ZR=new Float32Array(vh+3).fill(NaN);
  let row=vh+2,prev=1e9,st=false;HR=vh;
  for(let z=-260;z<2400;z+=.5){const h=-z*z/(2*CAM.R),zc=zc_(h,z);if(zc<14)continue;const sy=CY-F*yc_(h,z)/zc;if(st&&sy>prev+.01)break;while(row>=0&&sy<=row){ZR[row]=z;HR=row;row--}prev=sy;st=true;ZP=z}
 }
-function proj(X,Y,hg){const z=P.y-Y,x=X-P.x;if(z>ZP-24)return null;const h=(hg||0)-z*z/(2*CAM.R),zc=zc_(h,z);if(zc<10)return null;return{sx:CXs+F*x/zc,sy:CY-F*yc_(h,z)/zc,s:F/zc}}
+function proj(X,Y,hg){const z0=CFY-Y,x0=X-CFX,z=z0*YC-x0*YS,x=x0*YC+z0*YS;if(z>ZP-24)return null;const h=(hg||0)-z*z/(2*CAM.R),zc=zc_(h,z);if(zc<10)return null;return{sx:CXs+F*x/zc,sy:CY-F*yc_(h,z)/zc,s:F/zc}}
 function bb(X,Y,fn,k){const p=proj(X,Y);if(!p||p.sx<-140||p.sx>vw+140||p.sy<-170||p.sy>vh+140)return;k=k||1;g.setTransform(dpr*p.s,0,0,dpr*p.s*k,dpr*(p.sx-X*p.s),dpr*(p.sy-Y*p.s*k));fn()}
 function drawTiles(tt){
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -1529,7 +1530,7 @@ const LD=(()=>{const v=[-.4,.55,.75],m=Math.hypot(v[0],v[1],v[2]);return v.map(a
 const rgbC=new Map(),shC=new Map();
 function rgbOf(c){let r=rgbC.get(c);if(!r){const m=/^#[0-9a-f]{6}$/i.test(c)?[1,3,5].map(i=>parseInt(c.substr(i,2),16)):/^#[0-9a-f]{3}$/i.test(c)?[1,2,3].map(i=>parseInt(c[i]+c[i],16)):[150,150,150];r=m;rgbC.set(c,r)}return r}
 let FQ=[],CPX=0,CPY=0,CPZ=0,NK3=0,O3=false;
-function begin3(){CPX=P.x;CPY=P.y+CAM.back;CPZ=CAM.h;NK3=night()}
+function begin3(){CPX=CFX+CAM.back*YS;CPY=CFY+CAM.back*YC;CPZ=CAM.h;NK3=night()}
 function face(vs,col,cen,late,two){
  let nx=0,ny=0,nz=0,cx=0,cy=0,cz=0;const n=vs.length;
  for(let i=0;i<n;i++){const a=vs[i],b=vs[(i+1)%n];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);cx+=a[0];cy+=a[1];cz+=a[2]}
@@ -1696,7 +1697,7 @@ function ghostFur3(){const [x,y]=plSpot(),ok=furOK(x,y),X=(x+.5)*TS;
 /* ---------- 3D 방 (건물 내부) ---------- */
 let RCm=null;const RCO={o:14,z:1.2,cy:.72,th:.8,h:105,back:90};
 function rcBegin(RW,RH){if(camDirty){setupCam();camDirty=false}
- RCm={px:P.x,py:P.y,F:F,CY:CY,R:CAM.R,th:CAM.th,h:CAM.h,back:CAM.back,SN:SNT,CS:CST};CAM.th=RCO.th;CAM.h=RCO.h;CAM.back=RCO.back;SNT=Math.sin(CAM.th);CST=Math.cos(CAM.th);P.x=RW/2;P.y=RH+RCO.o;CAM.R=1e9;F=F*Math.min(1.25,340/RW)*RCO.z;CY=vh*RCO.cy+F*yc_(0,0)/zc_(0,0);
+ RCm={px:P.x,py:P.y,F:F,CY:CY,R:CAM.R,th:CAM.th,h:CAM.h,back:CAM.back,SN:SNT,CS:CST};CAM.th=RCO.th;CAM.h=RCO.h;CAM.back=RCO.back;SNT=Math.sin(CAM.th);CST=Math.cos(CAM.th);P.x=RW/2;P.y=RH+RCO.o;CFX=P.x;CFY=P.y;YS=0;YC=1;CAM.R=1e9;F=F*Math.min(1.25,340/RW)*RCO.z;CY=vh*RCO.cy+F*yc_(0,0)/zc_(0,0);
  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#2b2438';g.fillRect(0,0,vw,vh);begin3()}
 function rcEnd(){if(!RCm)return;P.x=RCm.px;P.y=RCm.py;F=RCm.F;CY=RCm.CY;CAM.R=RCm.R;CAM.th=RCm.th;CAM.h=RCm.h;CAM.back=RCm.back;SNT=RCm.SN;CST=RCm.CS;RCm=null;g.setTransform(dpr,0,0,dpr,0,0)}
 function facePlane(X,Y,H,fn){const p=proj(X,Y,H),q=proj(X+20,Y,H),u=proj(X,Y,H-20);if(!p||!q||!u)return;
@@ -1883,7 +1884,8 @@ function draw0(){
  if(HM){drawHomeScene3();return}
  if(SHP){drawShopScene3();return}
  if(RM){drawRoomScene3();return}
- {const now=performance.now(),dt=Math.min(.1,(now-(tcT||now))/1000);tcT=now;const tg=dlgOpen?1:0;if(Math.abs(tg-tcam)>.001){tcam+=(tg-tcam)*Math.min(1,dt*7);if(Math.abs(tg-tcam)<.004)tcam=tg;CAM.h=105-36*tcam;CAM.back=90-26*tcam;CAM.th=.8-.06*tcam;SNT=Math.sin(CAM.th);CST=Math.cos(CAM.th);camDirty=true}}
+ {const now=performance.now(),dt=Math.min(.1,(now-(tcT||now))/1000);tcT=now;const tg=dlgOpen?1:0;if(Math.abs(tg-tcam)>.001){tcam+=(tg-tcam)*Math.min(1,dt*7);if(Math.abs(tg-tcam)<.004)tcam=tg;camDirty=true}
+  const ya=tyaw*tcam;YS=Math.sin(ya);YC=Math.cos(ya);const fv=tfv&&(dlgOpen||tcam>0)?tfv:null;if(fv){CFX=P.x+(fv.x-P.x)*.5*tcam;CFY=P.y+(fv.y-P.y)*.5*tcam}else{CFX=P.x;CFY=P.y}}
  if(camDirty){setupCam();camDirty=false}
  if(!GR)buildGround();
  g.setTransform(dpr,0,0,dpr,0,0);
@@ -1905,7 +1907,24 @@ function draw0(){
   if(sx0<0){const c=-sx0;dx=c*s;dw-=dx;sw-=c;sx0=0}
   if(sx0+sw>GWt){const c=sx0+sw-GWt;dw-=c*s;sw-=c}
   if(sw<=0||dw<=0||sy0<0||sy0+sh>GHt)continue;
-  g.drawImage(gr,sx0,sy0,sw,sh,dx,r,dw,2);
+  if(Math.abs(YS)<1e-4){g.drawImage(gr,sx0,sy0,sw,sh,dx,r,dw,2);continue}
+ }
+ if(Math.abs(YS)>=1e-4)for(let r=Math.max(0,HR);r<vh;r+=2){
+  const zT=ZR[r],zB=ZR[r+2];if(!(zT===zT)||!(zB===zB))continue;
+  const zm=(zT+zB)/2,s=F/zc_(-zm*zm/(2*CAM.R),zm),k=(zT-zB)/2;
+  // 화면(sx,sy)->지도 (X,Y): x=(sx-vw/2)/s, z=zT-(sy-r)*k ; X=CFX+x*YC-z*YS, Y=CFY-(x*YS+z*YC)
+  const a11=YC/s,a12=YS*k,a21=-YS/s,a22=YC*k,e1=CFX-vw/2*YC/s-zT*YS-r*YS*k,e2=CFY+vw/2*YS/s-zT*YC-r*YC*k;
+  const det=a11*a22-a12*a21;if(Math.abs(det)<1e-9)continue;
+  // 역변환: 지도 -> 화면
+  const ia=a22/det,ib=-a21/det,ic=-a12/det,id=a11/det;
+  const ie=-(ia*(e1-0)+ic*(e2-0)),iff=-(ib*(e1-0)+id*(e2-0));
+  const xs=[0,vw].flatMap(sx=>[zT,zB].map(z=>{const x=(sx-vw/2)/s;return[CFX+x*YC-z*YS,CFY-(x*YS+z*YC)]}));
+  let bx0=Math.min(...xs.map(q=>q[0]))+MT-1,bx1=Math.max(...xs.map(q=>q[0]))+MT+1,by0=Math.min(...xs.map(q=>q[1]))+MT-1,by1=Math.max(...xs.map(q=>q[1]))+MT+1;
+  bx0=Math.max(0,bx0);by0=Math.max(0,by0);bx1=Math.min(GWt,bx1);by1=Math.min(GHt,by1);if(bx1<=bx0||by1<=by0)continue;
+  g.save();g.beginPath();g.rect(0,r,vw,2);g.clip();
+  // 지도좌표(u,v)=(X+MT,Y+MT) -> 화면: 선형부분 ia.. + 이동 (MT 보정)
+  g.setTransform(dpr*ia,dpr*ib,dpr*ic,dpr*id,dpr*(ie+ia*(-MT)+ic*(-MT)),dpr*(iff+ib*(-MT)+id*(-MT)));
+  g.drawImage(gr,bx0,by0,bx1-bx0,by1-by0,bx0,by0,bx1-bx0,by1-by0);g.restore();
  }
  // 멀리 안개
  const fg=g.createLinearGradient(0,HR,0,HR+vh*.18);fg.addColorStop(0,nk>0?'rgba(58,74,140,.7)':'rgba(232,247,255,.9)');fg.addColorStop(1,nk>0?'rgba(58,74,140,0)':'rgba(232,247,255,0)');g.fillStyle=fg;g.fillRect(0,HR,vw,vh*.18);
@@ -1935,13 +1954,13 @@ function draw0(){
  for(const c of critters)L.push([c.y,c.x,c.y,()=>{const fly=BD[c.k].fly;if(!fly)shadow(c.x,c.y+4,4,1.4);else shadow(c.x,c.y+7,3.5,1.4);drawBug(c.k,c.x,c.y+(fly?Math.sin(T*8+c.ph)*3-3:0),T,c.ph)}]);
  L.push([P.y,P.x,P.y,()=>drawUbini(P.x,P.y)]);
  bridges3(L);
- {const cx=P.x,cy=P.y+CAM.back,bs=L.filter(o=>o[6]);
+ {const cx=CPX,cy=CPY,bs=L.filter(o=>o[6]);
   for(const O of L){if(O[6])continue;const o7=O[0],a0=O[1]-7,a1=O[1]+7,b0=o7-7,b1=o7;let lo=-1e9,hi=1e9;
    for(const B of bs){const[x0,y0,x1,y1]=B[6];let r=0;
     if(b0>=y1-1)r=cy>=y1?1:-1;else if(b1<=y0+1)r=cy<=y0?1:-1;else if(a1<=x0+1)r=cx<=x0?1:-1;else if(a0>=x1-1)r=cx>=x1?1:-1;
     if(r>0){if(B[0]+.01>lo)lo=B[0]+.01}else if(r<0){if(B[0]-.01<hi)hi=B[0]-.01}}
    let k=o7;if(k<lo)k=lo;if(k>hi)k=hi;O[0]=k}}
- L.sort((a,b)=>a[0]-b[0]);let occ=false;L.forEach(o=>{if(o[4]&&o[0]>P.y+4&&o[0]-P.y<150&&Math.abs(o[1]-P.x)<80&&(!o[5]))occ=true;if(o[4])o[3]();else bb(o[1],o[2],o[3])});
+ if(Math.abs(YS)>1e-4){const kf=o=>-((CFY-o[0])*YC-(o[1]-CFX)*YS);L.sort((a,b)=>kf(a)-kf(b))}else L.sort((a,b)=>a[0]-b[0]);let occ=false;L.forEach(o=>{if(o[4]&&o[0]>P.y+4&&o[0]-P.y<150&&Math.abs(o[1]-P.x)<80&&(!o[5]))occ=true;if(o[4])o[3]();else bb(o[1],o[2],o[3])});
  if(occ){g.globalAlpha=.62;bb(P.x,P.y,()=>drawUbini(P.x,P.y));g.globalAlpha=1}
  // 팝업
  for(const d of dust)bb(d.x,d.y,()=>{g.globalAlpha=Math.max(0,1-d.t/.6);circ(d.x,d.y,d.r,d.col);g.globalAlpha=1});
