@@ -276,14 +276,20 @@ let tt=0;
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1900)}
 function pop(x,y,txt){pops.push({x,y,t:0,txt})}
 function give(k,n=1,x=P.x,y=P.y){if(cnt()+n>S.cap){toast('가방이 가득 찼어요! 상점에 팔아볼까요?');sfx.bad();return false}
- if(IT[k].k==='bug')evt('bug');S.inv[k]=(S.inv[k]||0)+n;S.dex[k]=1;pop(x,y-30,IT[k].k==='bug'?'+1':IT[k].e);toast(`${IT[k].k==='bug'?'':IT[k].e+' '}${IT[k].n} ${n>1?n+'개 ':''}획득!`);sfx.get();return true}
+ if(IT[k].k==='bug')evt('bug');if(IT[k].k==='fish')evt('fish');if(IT[k].k==='fruit')evt('fruit',n);S.inv[k]=(S.inv[k]||0)+n;S.dex[k]=1;pop(x,y-30,IT[k].k==='bug'?'+1':IT[k].e);toast(`${IT[k].k==='bug'?'':IT[k].e+' '}${IT[k].n} ${n>1?n+'개 ':''}획득!`);sfx.get();return true}
 
 /* ---------- 대화 ---------- */
 let dq=[],dcb=null,dlgOpen=false;
 const stripE=t=>String(t).replace(/[\p{Extended_Pictographic}\uFE0F\u200d]/gu,'').replace(/\[\s+/g,'[').replace(/\s{2,}/g,' ').replace(/\s+([!?.,)])/g,'$1').trim();
-function say(name,lines,cb){dq=lines.map(stripE);dcb=cb||null;$('dn').textContent=name;$('dlg').style.display='block';dlgOpen=true;nextLine(true)}
-function nextLine(first){if(!dq.length){$('dlg').style.display='none';dlgOpen=false;const c=dcb;dcb=null;c&&c();return}$('dt').textContent=dq.shift();if(!first)beep(700,.05,'triangle',.03)}
+let dchOn=false,dmenu=null;
+function say(name,lines,cb){dmenu=null;dq=lines.map(stripE);dcb=cb||null;$('dn').textContent=name;$('dlg').style.display='block';dlgOpen=true;nextLine(true)}
+function nextLine(first){if(dchOn)return;if(!dq.length){if(dmenu){const m=dmenu;dmenu=null;m();return}$('dlg').style.display='none';dlgOpen=false;const c=dcb;dcb=null;c&&c();return}$('dt').textContent=dq.shift();if(!first)beep(700,.05,'triangle',.03)}
 $('dlg').addEventListener('pointerdown',e=>{e.preventDefault();nextLine()});
+function say2(name,lines,menu){dq=lines.map(stripE);dcb=null;dmenu=menu||null;$('dn').textContent=name;$('dlg').style.display='block';dlgOpen=true;nextLine(true)}
+function chooseDlg(text,opts){if(text)$('dt').textContent=stripE(text);$('dlg').style.display='block';const c=$('dch');c.innerHTML='';
+ opts.forEach(o=>{const b=document.createElement('button');b.className='dc'+(o.c?' '+o.c:'');b.textContent=o.t;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();c.style.display='none';dchOn=false;$('dlg').classList.remove('ch');beep(700,.05,'triangle',.03);o.f()});c.appendChild(b)});
+ c.style.display='flex';dchOn=true;$('dlg').classList.add('ch')}
+function endDlg(){$('dch').style.display='none';dchOn=false;$('dlg').classList.remove('ch');$('dlg').style.display='none';dlgOpen=false;save()}
 function newReq(){S.req={};VIL.forEach(v=>{if(S.res.includes(v.id))S.req[v.id]=pick(REQ)})}
 
 const TALK={
@@ -308,27 +314,37 @@ function itemTxt(w){return `[${IT[w].e} ${IT[w].n}]`}
 function talk(v){
  evt('talk',1,v.id);
  if(S.lv[v.id]&&!v.away){leaveTalk(v);return}
- const L=[pick(v.L)];
- {
-  const want=S.req[v.id];
-  const t=TALK[v.id]||{};const I=want?itemTxt(want):'';
-  if(S.reqDone[v.id]===S.day){L.push(t.dn||'오늘은 부탁 들어줘서 고마워! 내일 또 와~')}
-  else if(want){
-   L.push((t.ak||'오늘의 부탁: {I} 하나만 구해줄래?').replace(/\{I\}/g,I));
-   if(S.inv[want]>0){S.inv[want]--;if(!S.inv[want])delete S.inv[want];S.reqDone[v.id]=S.day;S.money+=300;money();S.fr[v.id]=(S.fr[v.id]||0)+1;
-    L.push((t.th||'어머, {I}! 딱 이거야! 고마워, 300벨 줄게!').replace(/\{I\}/g,I));sfx.coin();
-    if(S.fr[v.id]%3===0){S.seeds+=5;L.push(t.gf||'정말 친해진 것 같아. 선물로 꽃씨 5개를 줄게!')}}
-  }
- }
- const f=S.fr[v.id]||0;
- say(v.n,L,save);
+ say2(v.n,[pick(v.L)],()=>talkMenu(v))
 }
+let giftV=null,giftBack=null;
+function talkMenu(v,msg){
+ const want=S.req[v.id],done=S.reqDone[v.id]===S.day;
+ const o=[{t:'💬 이야기 하자',f:()=>talkChat(v)},{t:'🎁 이거 줄게',f:()=>giftPanel(v)}];
+ if(want&&!done)o.push({t:'📋 부탁이 뭐야?',f:()=>talkReq(v)});
+ o.push({t:'✖ 취소',c:'x',f:endDlg});
+ chooseDlg(msg||null,o)}
+function talkChat(v){evt('chat');const a=pick(v.L);let b=pick(v.L),n=0;while(b===a&&n++<5)b=pick(v.L);say2(v.n,[a,b],()=>talkMenu(v))}
+function talkReq(v){const t=TALK[v.id]||{},want=S.req[v.id];if(!want){talkMenu(v);return}
+ say2(v.n,[(t.ak||'오늘의 부탁: {I} 하나만 구해줄래?').replace(/\{I\}/g,itemTxt(want))],()=>{if(!(S.inv[want]>0))toast('🎒 구해서 "이거 줄게"로 건네 주세요');talkMenu(v)})}
+function giftPanel(v){giftV=v;giftBack=()=>talkMenu(v);$('dlg').style.display='none';
+ const ks=invRows();
+ let h=`<p><b>${v.n}</b>에게 줄 물건을 골라요 🎁</p>`+(ks.length?`<div class="grid">${ks.map(k=>`<div class="cell" style="cursor:pointer" data-a="gv" data-v="${k}"><span class="e">${iconHTML(k)}</span>${IT[k].n}<br>×${S.inv[k]}</div>`).join('')}</div>`:'<p>가방이 비어 있어요. 열매를 따고, 낚시하고, 곤충을 잡아보세요!</p>');
+ h+='<div class="row" style="margin-top:10px"><button class="btn g" data-a="gcn">취소</button></div>';
+ openPanel('🎒 가방',h,'gift')}
+function giveGift(k){const v=giftV;if(!v||!(S.inv[k]>0))return;giftBack=null;closePanel();
+ S.inv[k]--;if(!S.inv[k])delete S.inv[k];evt('gift');
+ const t=TALK[v.id]||{},want=S.req[v.id],done=S.reqDone[v.id]===S.day,I=itemTxt(k);let L;
+ if(want===k&&!done){S.reqDone[v.id]=S.day;S.money+=300;money();S.fr[v.id]=(S.fr[v.id]||0)+1;sfx.coin();
+  L=[(t.th||'어머, {I}! 딱 이거야! 고마워, 300벨 줄게!').replace(/\{I\}/g,I)];
+  if(S.fr[v.id]%3===0){S.seeds+=5;L.push(t.gf||'정말 친해진 것 같아. 선물로 꽃씨 5개를 줄게!')}}
+ else{sfx.get();const al=(v.A&&v.A.thx)||String(pick(v.L)).split('(')[0].trim();L=[`${al} (${I}! 고마워, 잘 쓸게!)`]}
+ say(v.n,L,save)}
 
 /* ---------- 패널 ---------- */
 let panelOpen=false,panelKind='';
 function openPanel(title,html,kind){$('pt').textContent=title;$('pb').innerHTML=html;$('panel').style.display='flex';panelOpen=true;panelKind=kind}
 let roomTm=0,roomV=null;
-function closePanel(){clearInterval(roomTm);roomV=null;$('panel').style.display='none';panelOpen=false;panelKind=''}
+function closePanel(){const gb=panelKind==='gift'?giftBack:null;clearInterval(roomTm);roomV=null;$('panel').style.display='none';panelOpen=false;panelKind='';if(gb){giftBack=null;gb()}}
 $('pxb').addEventListener('click',closePanel);
 $('panel').addEventListener('pointerdown',e=>{if(e.target.id==='panel')closePanel()});
 const invRows=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0);
@@ -419,7 +435,7 @@ function targetPt(){return[P.x+P.fx*26,P.y-8+P.fy*26]}
 function act(){
  initAudio();
  if(TR)return;
- if(dlgOpen){nextLine();return}
+ if(dlgOpen){if(!dchOn)nextLine();return}
  if(panelOpen||P.swing>0)return;
  if(SC){scAct();return}
  if(PL){tryPlace();return}
@@ -797,7 +813,7 @@ function drawHomeScene(){const R=HM,b=R.b,[w,h]=hdim();roomScale(w,h);
 /* ---------- 스마트폰 · 포인트 · 공사 단축 · 사무소 내부 ---------- */
 const ymd=o=>{const d=new Date(Date.now()+tOff-(o||0)*864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function peReset(){const t=ymd(0);if(!S.pe||S.pe.d!==t){const o=S.pe||{};S.pe={d:t,bug:0,dig:0,sell:0,tk:{},cl:{},ld:o.ld||'',st:o.st||0}}return S.pe}
-const MIS=[{k:'att',n:'출석 체크',t:1,p:20},{k:'bug',n:'곤충 3마리 잡기',t:3,p:15},{k:'dig',n:'땅 3번 파기',t:3,p:15},{k:'talk',n:'주민 3명과 대화하기',t:3,p:15},{k:'sell',n:'물건 5개 팔기',t:5,p:20}];
+const MIS=[{k:'att',n:'출석 체크',t:1,p:20},{k:'bug',n:'곤충 3마리 잡기',t:3,p:15},{k:'dig',n:'땅 3번 파기',t:3,p:15},{k:'talk',n:'주민 3명과 대화하기',t:3,p:15},{k:'sell',n:'물건 5개 팔기',t:5,p:20},{k:'fish',n:'물고기 2마리 낚기',t:2,p:15},{k:'fruit',n:'열매 4개 따기',t:4,p:15},{k:'chat',n:'주민과 이야기하기 2번',t:2,p:15},{k:'gift',n:'주민에게 선물하기',t:1,p:20},{k:'buy',n:'상점에서 물건 사기',t:1,p:15},{k:'don',n:'박물관에 기증하기',t:1,p:20}];
 function misProg(m){const e=peReset();return m.k==='att'?1:m.k==='talk'?Object.keys(e.tk).length:e[m.k]||0}
 function evt(k,n,id){const e=peReset();if(k==='talk')e.tk[id]=1;else e[k]=(e[k]||0)+(n||1);const m=MIS.find(q=>q.k===k);if(m&&!e.cl[k]&&misProg(m)>=m.t&&(k==='talk'?Object.keys(e.tk).length===m.t:(e[k]-(n||1))<m.t))toast('📱 미션 완료! 스마트폰에서 포인트를 받아요')}
 function consHTML(){const ids=Object.keys(S.hd);if(!ids.length)return'<p>지금 공사 중인 집이 없어요.</p>';
@@ -839,7 +855,7 @@ function phonePanel(pg){pg=pg||'home';peReset();let h='';
  <button class="pa" data-a="ph" data-v="cz"><i style="background:#4a90d9">${PIC.wd}</i>꾸미기</button>
  <button class="pa" data-a="phh"><i style="background:#e5588f">${PIC.hp}</i>놀이 방법</button></div>`}
  else if(pg==='set'){h=`<h4 style="margin:4px 0">설정</h4><div class="row"><span class="nm">소리</span><button class="btn ${S.snd?'':'g'}" data-a="phs">${S.snd?'켜짐':'꺼짐'}</button></div><div class="row"><span class="nm">배경음악</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px">${BGMS.map((q,i)=>`<button class="btn ${(S.bgm|0)===i?'':'g'}" data-a="phb" data-v="${i}">${q[0]} ${q[1]}</button>`).join('')}</div><div class="row"><span class="nm">저장 · 불러오기</span><button class="btn" data-a="phsv">열기</button></div><div class="row"><span class="nm">놀이 방법</span><button class="btn g" data-a="phh">보기</button></div>`}
- else if(pg==='pt'){const e=S.pe;h=`<h4 style="margin:4px 0">포인트 이벤트</h4><p><small>연속 출석 ${e.st}일째 · 7일마다 +100P · 오늘 미션을 모두 받으면 +30P</small></p>`+MIS.map(m=>{const pr=Math.min(m.t,misProg(m)),done=!!e.cl[m.k],ok=pr>=m.t;return`<div class="row"><span class="nm">${m.n}<br><small>${pr}/${m.t} · ${m.p}P</small></span><button class="btn ${done?'g':'y'}" data-a="pcl" data-v="${m.k}" ${(!ok||done)?'disabled':''}>${done?'완료':'받기'}</button></div>`}).join('')}
+ else if(pg==='pt'){const e=S.pe;h=`<h4 style="margin:4px 0">포인트 이벤트</h4><p><small>연속 출석 ${e.st}일째 · 7일마다 +100P · 오늘 미션을 모두 받으면 +60P</small></p>`+MIS.map(m=>{const pr=Math.min(m.t,misProg(m)),done=!!e.cl[m.k],ok=pr>=m.t;return`<div class="row"><span class="nm">${m.n}<br><small>${pr}/${m.t} · ${m.p}P</small></span><button class="btn ${done?'g':'y'}" data-a="pcl" data-v="${m.k}" ${(!ok||done)?'disabled':''}>${done?'완료':'받기'}</button></div>`}).join('')}
  else if(pg==='tk'){h=`<h4 style="margin:4px 0">섬 여행 티켓</h4><p>가진 티켓 <b>${S.tk}장</b><br><small>비행장 조종사에게 쓰면 다른 섬에 놀러 갈 수 있어요. 1회용이에요.<br>상점 안 자판기에서 100P에 살 수 있어요.</small></p>`}
  else if(pg==='ev'){h=evPanel()}
  else if(pg==='wd'){czTab='out';return phonePanel('cz')}
@@ -852,7 +868,7 @@ function phonePanel(pg){pg=pg||'home';peReset();let h='';
 Object.assign(ACT,{ph(v){phonePanel(v)},phb(v){initAudio();S.bgm=+v;bgmT=0;save();phonePanel('set')},phs(){S.snd=S.snd?0:1;$('sndb').textContent=S.snd?'🔊':'🔇';phonePanel('set')},phsv(){closePanel();savePanel()},phh(){closePanel();helpPanel()},
  pcl(k){const m=MIS.find(q=>q.k===k),e=peReset();if(!m||e.cl[k]||misProg(m)<m.t)return;e.cl[k]=1;S.pt+=m.p;let msg='+'+m.p+'P';
   if(k==='att'){e.st=e.ld===ymd(1)?e.st+1:(e.ld===ymd(0)?e.st:1);e.ld=ymd(0);if(e.st%7===0){S.pt+=100;msg+=' · 7일 연속 보너스 +100P'}}
-  if(MIS.every(q=>e.cl[q.k])){S.pt+=30;msg+=' · 전부 완료 +30P'}
+  if(MIS.every(q=>e.cl[q.k])){S.pt+=60;msg+=' · 전부 완료 +60P'}
   sfx.coin();save();toast('📱 '+msg);phonePanel('pt')},
  spd(id){if(!S.hd[id]||S.money<1000)return;S.money-=1000;S.hd[id]-=5*60000;money();sfx.coin();if(consLeft(id)<=0){finishHouse(id);toast('🏠 집이 완성됐어요!')}save();if(panelKind==='office')officePanel();else phonePanel('cons')}});
 /* 사무소 내부 */
@@ -985,7 +1001,7 @@ function donPanel(){const c=mcount();let h=`<p>기증 ${c}/${MUTOT}<br><small>�
  const ks=donList();if(ks.length>1)h+=`<div class="row"><button class="btn y" data-a="donall">전부 기증 (${ks.length}개)</button></div>`;
  h+=ks.length?ks.map(k=>`<div class="row"><span class="nm">${iconHTML(k)} ${IT[k].n}</span><button class="btn y" data-a="don" data-v="${k}">기증</button></div>`).join(''):'<p>기증할 수 있는 새 물건이 없어요.</p>';
  h+='<div class="row"><button class="btn g" data-a="cl">닫기</button></div>';openPanel('🏛 기증하기',h,'don')}
-function donate(ks){const b0=mcount();let n=0;ks.forEach(k=>{if(S.mu[k]||!(S.inv[k]>0))return;S.inv[k]--;if(!S.inv[k])delete S.inv[k];S.mu[k]=1;S.pt+=10;n++});if(!n)return;const c=mcount();let m=`기증 완료! +${n*10}P`;Object.keys(MILE).forEach(q=>{if(b0<+q&&c>=+q){S.pt+=MILE[q];m+=` · ${q==MUTOT?'전시 완성':q+'개 달성'} +${MILE[q]}P`}});sfx.get();save();if(MU)MU.hop=.6;toast('🏛 '+m);donPanel()}
+function donate(ks){const b0=mcount();let n=0;ks.forEach(k=>{if(S.mu[k]||!(S.inv[k]>0))return;S.inv[k]--;if(!S.inv[k])delete S.inv[k];S.mu[k]=1;S.pt+=10;n++});if(!n)return;evt('don',n);const c=mcount();let m=`기증 완료! +${n*10}P`;Object.keys(MILE).forEach(q=>{if(b0<+q&&c>=+q){S.pt+=MILE[q];m+=` · ${q==MUTOT?'전시 완성':q+'개 달성'} +${MILE[q]}P`}});sfx.get();save();if(MU)MU.hop=.6;toast('🏛 '+m);donPanel()}
 ACT.don=function(k){donate([k])};ACT.donall=function(){donate(donList())};
 function exFish(k,x,y,j){const d=FSD[k],eff=.4+.12*d.sz,bob=Math.sin(T*2+x+j*2)*2.4,sx=Math.sin(T*.8+j*2.1)*5,dir=Math.cos(T*.8+j*2.1)>0?1:-1;drawFish(k,x+sx,y+bob,eff/d.sz,dir)}
 function drawMuseumScene(){const R=MU,b=R.b;roomScale(320,200);
@@ -1080,8 +1096,9 @@ ACT.db=function(v){const i=+v,it=SI[i],k=it.k,p=siPrice(it);if(k==='vend'){if(S.
  else if(k==='seed'){S.money-=p;S.seeds+=5}
  else if(k==='bag'){const up=S.cap<45?45:60;S.money-=p;S.cap=up}
  else{if(S.hats.includes(k))return;S.money-=p;S.hats.push(k);S.hat=k}
- sfx.get();money();if(SHP){SHP.hop=.7;SHP.msg='고마워요! 또 오세요~';SHP.mt=2.2}save();buyPanel(i)};
+ evt('buy');sfx.get();money();if(SHP){SHP.hop=.7;SHP.msg='고마워요! 또 오세요~';SHP.mt=2.2}save();buyPanel(i)};
 ACT.dw=function(v){const k=SI[+v].k;S.hat=S.hat===k?'':k;buyPanel(+v)};
+Object.assign(ACT,{gv(k){giveGift(k)},gcn(){closePanel()}});
 function hatIcon(k,x,y,sc){g.save();g.translate(x,y);g.scale(sc,sc);
  if(k==='ribbon'){poly([[0,0],[-11,-6],[-11,4]],'#ff5c8a');poly([[0,0],[11,-6],[11,4]],'#ff5c8a');circ(0,0,3.5,'#ff2e6c')}
  else if(k==='chef'){g.fillStyle='#fff';g.fillRect(-8,-2,16,7);circ(-6,-6,5,'#fff');circ(0,-9,5.5,'#fff');circ(6,-6,5,'#fff');g.strokeStyle='#ddd';g.lineWidth=.8;g.strokeRect(-8,-2,16,7)}
@@ -1890,7 +1907,7 @@ function draw0(){
    if(f.ph==='bite'){for(let i=0;i<3;i++){g.strokeStyle=`rgba(255,255,255,${.7-i*.2})`;g.beginPath();g.arc(b.sx,b.sy+dy,(6+i*5+(T*20%6))*b.s,0,6.3);g.stroke()}}}}
  // 세워진 것들 (멀리 있는 것부터)
  const L=[];
- for(const b of BLD)if(b.built!==false){if(b.k==='vh'&&b.v&&b.v.away)L.push([(b.y+b.h)*TS,(b.x+b.w/2)*TS,(b.y+b.h)*TS,()=>drawBld(b)]);else L.push([(b.y+b.h)*TS,(b.x+b.w/2)*TS,(b.y+b.h)*TS,()=>bld3(b),1])}
+ for(const b of BLD)if(b.built!==false){if(b.k==='vh'&&b.v&&b.v.away)L.push([(b.y+b.h)*TS,(b.x+b.w/2)*TS,(b.y+b.h)*TS,()=>drawBld(b),0,0,[b.x*TS,b.y*TS,(b.x+b.w)*TS,(b.y+b.h)*TS]]);else L.push([(b.y+b.h)*TS,(b.x+b.w/2)*TS,(b.y+b.h)*TS,()=>bld3(b),1,0,[b.x*TS,b.y*TS,(b.x+b.w)*TS,(b.y+b.h)*TS]])}
  for(const t of trees)L.push([(t.ty+1)*TS,(t.tx+.5)*TS,(t.ty+1)*TS-3,()=>tree3(t),1]);
  for(const r of rocks)if(!r.gone)L.push([(r.ty+1)*TS,(r.tx+.5)*TS,(r.ty+1)*TS-4,()=>rock3(r),1]);
  if(PL){const [gx,gy]=plSpot();const hh=PL.fur?1:(PL.h||2);L.push([(gy+hh+1)*TS,(gx+(PL.fur?.5:(PL.w||2)/2))*TS,(gy+hh+1)*TS,PL.fur?ghostFur3:drawPlGhost,PL.fur?1:0])}
@@ -1904,7 +1921,13 @@ function draw0(){
  for(const v of VIL)if(!v.in&&!v.away)L.push([v.y,v.x,v.y,()=>drawVil(v)]);
  for(const c of critters)L.push([c.y,c.x,c.y,()=>{const fly=BD[c.k].fly;if(!fly)shadow(c.x,c.y+4,4,1.4);else shadow(c.x,c.y+7,3.5,1.4);drawBug(c.k,c.x,c.y+(fly?Math.sin(T*8+c.ph)*3-3:0),T,c.ph)}]);
  L.push([P.y,P.x,P.y,()=>drawUbini(P.x,P.y)]);
- bridges3(L);L.sort((a,b)=>a[0]-b[0]);let occ=false;L.forEach(o=>{if(o[4]&&o[0]>P.y+4&&o[0]-P.y<150&&Math.abs(o[1]-P.x)<80&&(!o[5]))occ=true;if(o[4])o[3]();else bb(o[1],o[2],o[3])});
+ bridges3(L);
+ {const cx=P.x,cy=P.y+CAM.back,bs=L.filter(o=>o[6]);L.forEach(o=>{o[7]=o[0]});
+  for(let ps=0;ps<2;ps++)for(const B of bs){const[x0,y0,x1,y1]=B[6];
+   for(const O of L){if(O===B)continue;const ob=O[6],a0=ob?ob[0]:O[1]-7,a1=ob?ob[2]:O[1]+7,b0=ob?ob[1]:O[7]-7,b1=ob?ob[3]:O[7];let r=0;
+    if(b0>=y1-1)r=cy>=y1?1:-1;else if(b1<=y0+1)r=cy<=y0?1:-1;else if(a1<=x0+1)r=cx<=x0?1:-1;else if(a0>=x1-1)r=cx>=x1?1:-1;
+    if(r>0&&O[0]<=B[0])O[0]=B[0]+.01;else if(r<0&&O[0]>=B[0])O[0]=B[0]-.01}}}
+ L.sort((a,b)=>a[0]-b[0]);let occ=false;L.forEach(o=>{if(o[4]&&o[0]>P.y+4&&o[0]-P.y<150&&Math.abs(o[1]-P.x)<80&&(!o[5]))occ=true;if(o[4])o[3]();else bb(o[1],o[2],o[3])});
  if(occ){g.globalAlpha=.62;bb(P.x,P.y,()=>drawUbini(P.x,P.y));g.globalAlpha=1}
  // 팝업
  for(const d of dust)bb(d.x,d.y,()=>{g.globalAlpha=Math.max(0,1-d.t/.6);circ(d.x,d.y,d.r,d.col);g.globalAlpha=1});
