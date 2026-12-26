@@ -135,7 +135,7 @@ const HATS={ribbon:{n:'핑크 리본',p:200},chef:{n:'요리사 모자',p:400},c
 const FUND=[500,1500,3500];
 const FCOL=['#ff7aa8','#ffd23f','#b58cff','#ff9f43','#6ec5ff'];
 
-const S={ver:2,mo:[OX,OY],cu:{bc:'#ffb347',ck:'#ff7896',ey:0,mo:0,sp:0},money:200,inv:{},cap:30,day:1,t:480,seeds:5,hat:'',hats:[],dex:{},fund:0,fr:{},flowers:[],req:{},reqDone:{},px:0,py:0,snd:1,res:['horus','kkala','snail'],kits:[],hp:{},hd:{},dk:'',pt:0,tk:1,pe:null,ol:[],ou:'',mu:{},ev:{},tnw:0,hl:1,sl:1,hm:null,fu:{},fo:[],fh:[],lv:{},lvc:{}};
+const S={ver:2,bgm:0,mo:[OX,OY],cu:{bc:'#ffb347',ck:'#ff7896',ey:0,mo:0,sp:0},money:200,inv:{},cap:30,day:1,t:480,seeds:5,hat:'',hats:[],dex:{},fund:0,fr:{},flowers:[],req:{},reqDone:{},px:0,py:0,snd:1,res:['horus','kkala','snail'],kits:[],hp:{},hd:{},dk:'',pt:0,tk:1,pe:null,ol:[],ou:'',mu:{},ev:{},tnw:0,hl:1,sl:1,hm:null,fu:{},fo:[],fh:[],lv:{},lvc:{}};
 const S0=JSON.stringify(S);
 let toolI=0;
 
@@ -258,8 +258,18 @@ let ac=null;
 function initAudio(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 function beep(f,d=.09,ty='sine',v=.05,when=0){if(!S.snd||!ac)return;try{const o=ac.createOscillator(),gn=ac.createGain(),t0=ac.currentTime+when;o.type=ty;o.frequency.value=f;gn.gain.setValueAtTime(v,t0);gn.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(gn);gn.connect(ac.destination);o.start(t0);o.stop(t0+d+.02)}catch(e){}}
 const sfx={get(){beep(660,.08);beep(880,.12,'sine',.05,.08)},bad(){beep(180,.15,'square',.04)},coin(){beep(988,.07,'triangle');beep(1319,.14,'triangle',.05,.07)},hit(){beep(240,.07,'triangle',.06)},splash(){beep(420,.1,'sine',.05);beep(300,.14,'sine',.05,.08)},bite(){beep(1000,.1,'square',.04);beep(1000,.1,'square',.04,.14)}};
-const NOTES=[523,587,659,784,880,1047];let bgmN=0;
-setInterval(()=>{if(!S.snd||!ac||document.hidden)return;const night=S.t>=1140||S.t<300;if(Math.random()<.7){bgmN=Math.max(0,Math.min(5,bgmN+(Math.random()<.5?-1:1)*(1+(Math.random()*2|0))));beep(NOTES[bgmN]*(night?.5:1),.5,'sine',.018)}},520);
+const NOTES=[523,587,659,784,880,1047];let bgmN=0,bgmT=0;
+const BGMS=[['🍃','잔잔한 노래'],['🎉','신나는 노래'],['🌙','포근한 노래'],['🎸','락 노래'],['🔇','끄기']];
+const sm=n=>261.63*Math.pow(2,n/12);
+const PENT=[0,2,4,7,9,12,14,16],UPM=[[0,2,4,2,5,4,2,1],[4,5,6,5,4,2,3,0]],UPR=[0,7,9,5],CZR=[[0,4,7],[-3,0,4],[-7,-3,0],[-5,-1,2]],RKR=[-8,-5,-3,-5];
+function bgmTick(){
+ if(!S.snd||!ac||document.hidden)return;const b=S.bgm|0;bgmT++;const st=bgmT;
+ if(b===0){if(st%4)return;const night=S.t>=1140||S.t<300;if(Math.random()<.7){bgmN=Math.max(0,Math.min(5,bgmN+(Math.random()<.5?-1:1)*(1+(Math.random()*2|0))));beep(NOTES[bgmN]*(night?.5:1),.5,'sine',.018)}}
+ else if(b===1){const k=st%8,bar=(st>>3)%4,r=UPR[bar];const m=UPM[(st>>5)&1][k];beep(sm(r+PENT[m]+12),.16,'triangle',.03);if(k===0||k===4)beep(sm(r-12),.2,'square',.022);if(k%2)beep(5200,.03,'square',.006);if(k===2||k===6)beep(180,.06,'triangle',.03)}
+ else if(b===2){if(st%3)return;const k=(st/3|0)%8,bar=(((st/3|0)>>3))%4,ch=CZR[bar],n=[0,1,2,1,0,1,2,1][k];beep(sm(ch[n]),.9,'sine',.03);if(k===0)beep(sm(ch[0]-12),1.4,'sine',.024)}
+ else if(b===3){const k=st%8,bar=(st>>3)%4,r=RKR[bar];if([0,2,3,4,6].includes(k)){const d=k===3?.07:.12;beep(sm(r),d,'sawtooth',.02);beep(sm(r+7),d,'sawtooth',.016);beep(sm(r-12),d,'square',.012)}if(k===0||k===4)beep(80,.14,'sine',.09);if(k===2||k===6)beep(220,.07,'square',.03);if(k%2===0)beep(6000,.02,'square',.004)}
+}
+setInterval(bgmTick,130);
 
 /* ---------- 메시지 ---------- */
 let tt=0;
@@ -828,7 +838,7 @@ function phonePanel(pg){pg=pg||'home';peReset();let h='';
  <button class="pa" data-a="ph" data-v="map"><i style="background:#3aa0d8">${PIC.map}</i>지도</button>
  <button class="pa" data-a="ph" data-v="cz"><i style="background:#4a90d9">${PIC.wd}</i>꾸미기</button>
  <button class="pa" data-a="phh"><i style="background:#e5588f">${PIC.hp}</i>놀이 방법</button></div>`}
- else if(pg==='set'){h=`<h4 style="margin:4px 0">설정</h4><div class="row"><span class="nm">소리</span><button class="btn ${S.snd?'':'g'}" data-a="phs">${S.snd?'켜짐':'꺼짐'}</button></div><div class="row"><span class="nm">저장 · 불러오기</span><button class="btn" data-a="phsv">열기</button></div><div class="row"><span class="nm">놀이 방법</span><button class="btn g" data-a="phh">보기</button></div>`}
+ else if(pg==='set'){h=`<h4 style="margin:4px 0">설정</h4><div class="row"><span class="nm">소리</span><button class="btn ${S.snd?'':'g'}" data-a="phs">${S.snd?'켜짐':'꺼짐'}</button></div><div class="row"><span class="nm">배경음악</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px">${BGMS.map((q,i)=>`<button class="btn ${(S.bgm|0)===i?'':'g'}" data-a="phb" data-v="${i}">${q[0]} ${q[1]}</button>`).join('')}</div><div class="row"><span class="nm">저장 · 불러오기</span><button class="btn" data-a="phsv">열기</button></div><div class="row"><span class="nm">놀이 방법</span><button class="btn g" data-a="phh">보기</button></div>`}
  else if(pg==='pt'){const e=S.pe;h=`<h4 style="margin:4px 0">포인트 이벤트</h4><p><small>연속 출석 ${e.st}일째 · 7일마다 +100P · 오늘 미션을 모두 받으면 +30P</small></p>`+MIS.map(m=>{const pr=Math.min(m.t,misProg(m)),done=!!e.cl[m.k],ok=pr>=m.t;return`<div class="row"><span class="nm">${m.n}<br><small>${pr}/${m.t} · ${m.p}P</small></span><button class="btn ${done?'g':'y'}" data-a="pcl" data-v="${m.k}" ${(!ok||done)?'disabled':''}>${done?'완료':'받기'}</button></div>`}).join('')}
  else if(pg==='tk'){h=`<h4 style="margin:4px 0">섬 여행 티켓</h4><p>가진 티켓 <b>${S.tk}장</b><br><small>비행장 조종사에게 쓰면 다른 섬에 놀러 갈 수 있어요. 1회용이에요.<br>상점 안 자판기에서 100P에 살 수 있어요.</small></p>`}
  else if(pg==='ev'){h=evPanel()}
@@ -839,7 +849,7 @@ function phonePanel(pg){pg=pg||'home';peReset();let h='';
  else if(pg==='cons'){h=`<h4 style="margin:4px 0">공사 현황</h4>`+consHTML()}
  if(pg!=='home')h+='<div class="row"><button class="btn g" data-a="ph" data-v="home">◀ 홈으로</button></div>';
  openPanel('스마트폰',phoneShell(h),'phone')}
-Object.assign(ACT,{ph(v){phonePanel(v)},phs(){S.snd=S.snd?0:1;$('sndb').textContent=S.snd?'🔊':'🔇';phonePanel('set')},phsv(){closePanel();savePanel()},phh(){closePanel();helpPanel()},
+Object.assign(ACT,{ph(v){phonePanel(v)},phb(v){initAudio();S.bgm=+v;bgmT=0;save();phonePanel('set')},phs(){S.snd=S.snd?0:1;$('sndb').textContent=S.snd?'🔊':'🔇';phonePanel('set')},phsv(){closePanel();savePanel()},phh(){closePanel();helpPanel()},
  pcl(k){const m=MIS.find(q=>q.k===k),e=peReset();if(!m||e.cl[k]||misProg(m)<m.t)return;e.cl[k]=1;S.pt+=m.p;let msg='+'+m.p+'P';
   if(k==='att'){e.st=e.ld===ymd(1)?e.st+1:(e.ld===ymd(0)?e.st:1);e.ld=ymd(0);if(e.st%7===0){S.pt+=100;msg+=' · 7일 연속 보너스 +100P'}}
   if(MIS.every(q=>e.cl[q.k])){S.pt+=30;msg+=' · 전부 완료 +30P'}
