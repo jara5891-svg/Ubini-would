@@ -49,3 +49,4 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar{height:14px;background:#f0e2cc;border-radius:8px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pink)}
 #fade{position:fixed;inset:0;background:#10142a;opacity:0;pointer-events:none;transition:opacity .6s}
 @media (hover:none),(pointer:coarse){#btns,#pad{bottom:calc(env(safe-area-inset-bottom) + 86px)}#dlg{bottom:calc(env(safe-area-inset-bottom) + 234px)}}
+#dlg{bottom:calc(env(safe-area-inset-bottom) + 14px)!important;z-index:20}#dh{max-height:88px;overflow:auto;font-size:13px;line-height:1.35;color:#9a8a78;margin-bottom:3px}#dh div{padding:2px 0;border-bottom:1px dashed #eadfcf}#dh:empty{display:none}#dlg p{min-height:44px}

@@ -287,15 +287,17 @@ function give(k,n=1,x=P.x,y=P.y){if(cnt()+n>S.cap){toast('가방이 가득 찼�
 /* ---------- 대화 ---------- */
 let dq=[],dcb=null,dlgOpen=false;
 const stripE=t=>String(t).replace(/[\p{Extended_Pictographic}\uFE0F\u200d]/gu,'').replace(/\[\s+/g,'[').replace(/\s{2,}/g,' ').replace(/\s+([!?.,)])/g,'$1').trim();
-let dchOn=false,dmenu=null;
-function say(name,lines,cb){dmenu=null;dq=lines.map(stripE);dcb=cb||null;$('dn').textContent=name;$('dlg').style.display='block';dlgOpen=true;nextLine(true)}
-function nextLine(first){if(dchOn)return;if(!dq.length){if(dmenu){const m=dmenu;dmenu=null;m();return}$('dlg').style.display='none';dlgOpen=false;const c=dcb;dcb=null;c&&c();return}$('dt').textContent=dq.shift();if(!first)beep(700,.05,'triangle',.03)}
+let dchOn=false,dmenu=null,dhist=[],dshown=false;
+function dhRender(){const h=$('dh');h.innerHTML='';dhist.slice(-4).forEach(t=>{const d=document.createElement('div');d.textContent=t;h.appendChild(d)});h.scrollTop=h.scrollHeight}
+function dhReset(){dhist=[];dshown=false;$('dh').innerHTML=''}
+function say(name,lines,cb){if(!dlgOpen)dhReset();dmenu=null;dq=lines.map(stripE);dcb=cb||null;$('dn').textContent=name;$('dlg').style.display='block';dlgOpen=true;nextLine(true)}
+function nextLine(first){if(dchOn)return;if(!dq.length){if(dmenu){const m=dmenu;dmenu=null;m();return}$('dlg').style.display='none';dlgOpen=false;dhReset();const c=dcb;dcb=null;c&&c();return}if(dshown){dhist.push($('dt').textContent);dhRender()}$('dt').textContent=dq.shift();dshown=true;if(!first)beep(700,.05,'triangle',.03)}
 $('dlg').addEventListener('pointerdown',e=>{e.preventDefault();nextLine()});
-function say2(name,lines,menu){dq=lines.map(stripE);dcb=null;dmenu=menu||null;$('dn').textContent=name;$('dlg').style.display='block';dlgOpen=true;nextLine(true)}
+function say2(name,lines,menu){if(!dlgOpen)dhReset();dq=lines.map(stripE);dcb=null;dmenu=menu||null;$('dn').textContent=name;$('dlg').style.display='block';dlgOpen=true;nextLine(true)}
 function chooseDlg(text,opts){if(text)$('dt').textContent=stripE(text);$('dlg').style.display='block';const c=$('dch');c.innerHTML='';
  opts.forEach(o=>{const b=document.createElement('button');b.className='dc'+(o.c?' '+o.c:'');b.textContent=o.t;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();c.style.display='none';dchOn=false;$('dlg').classList.remove('ch');beep(700,.05,'triangle',.03);o.f()});c.appendChild(b)});
  c.style.display='flex';dchOn=true;$('dlg').classList.add('ch')}
-function endDlg(){$('dch').style.display='none';dchOn=false;$('dlg').classList.remove('ch');$('dlg').style.display='none';dlgOpen=false;save()}
+function endDlg(){dhReset();$('dch').style.display='none';dchOn=false;$('dlg').classList.remove('ch');$('dlg').style.display='none';dlgOpen=false;save()}
 function newReq(){S.req={};VIL.forEach(v=>{if(S.res.includes(v.id))S.req[v.id]=pick(REQ)})}
 
 const TALK={
@@ -1484,14 +1486,14 @@ function drawFlower(f){const x=(f.tx+.5)*TS,y=(f.ty+1)*TS-4;
  else{line(x,y-2,x,y-14,'#4a9a3a',2);ell(x-4,y-6,4,2,'#6cc36b');for(let i=0;i<5;i++){const a=i*1.256+T*.4;circ(x+Math.cos(a)*5,y-17+Math.sin(a)*5,3.6,f.c)}circ(x,y-17,3,'#fff6b0')}}
 
 /* ---------- 3인칭 원기둥 카메라 ---------- */
-const CAM={h:105,back:90,th:.8,R:1600,M:10};
+const CAM={h:105,back:90,th:.8,R:1600,M:10};let tcam=0,tcT=0;
 let SNT=Math.sin(CAM.th),CST=Math.cos(CAM.th);const MT=CAM.M*TS,GWt=(W+2*CAM.M)*TS,GHt=(H+2*CAM.M)*TS;
 let F=1,CY=0,CXs=0,ZR=null,HR=0,GR=null,ZP=2400;
 const zc_=(h,z)=>-(h-CAM.h)*SNT+(z+CAM.back)*CST;
 const yc_=(h,z)=>(h-CAM.h)*CST+(z+CAM.back)*SNT;
 function setupCam(){
- const sc=Math.max(1.2,Math.min(vw/(8*TS),3.2));
- F=zc_(0,0)*sc;CXs=vw/2;CY=vh*.64+F*yc_(0,0)/zc_(0,0);
+ const sc=Math.max(1.2,Math.min(vw/(8*TS),3.2))*(1+.3*tcam);
+ F=zc_(0,0)*sc;CXs=vw/2;CY=vh*(.64-.30*tcam)+F*yc_(0,0)/zc_(0,0);
  ZR=new Float32Array(vh+3).fill(NaN);
  let row=vh+2,prev=1e9,st=false;HR=vh;
  for(let z=-260;z<2400;z+=.5){const h=-z*z/(2*CAM.R),zc=zc_(h,z);if(zc<14)continue;const sy=CY-F*yc_(h,z)/zc;if(st&&sy>prev+.01)break;while(row>=0&&sy<=row){ZR[row]=z;HR=row;row--}prev=sy;st=true;ZP=z}
@@ -1881,6 +1883,7 @@ function draw0(){
  if(HM){drawHomeScene3();return}
  if(SHP){drawShopScene3();return}
  if(RM){drawRoomScene3();return}
+ {const now=performance.now(),dt=Math.min(.1,(now-(tcT||now))/1000);tcT=now;const tg=dlgOpen?1:0;if(Math.abs(tg-tcam)>.001){tcam+=(tg-tcam)*Math.min(1,dt*7);if(Math.abs(tg-tcam)<.004)tcam=tg;CAM.h=105-36*tcam;CAM.back=90-26*tcam;CAM.th=.8-.06*tcam;SNT=Math.sin(CAM.th);CST=Math.cos(CAM.th);camDirty=true}}
  if(camDirty){setupCam();camDirty=false}
  if(!GR)buildGround();
  g.setTransform(dpr,0,0,dpr,0,0);
