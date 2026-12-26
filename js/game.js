@@ -1922,11 +1922,12 @@ function draw0(){
  for(const c of critters)L.push([c.y,c.x,c.y,()=>{const fly=BD[c.k].fly;if(!fly)shadow(c.x,c.y+4,4,1.4);else shadow(c.x,c.y+7,3.5,1.4);drawBug(c.k,c.x,c.y+(fly?Math.sin(T*8+c.ph)*3-3:0),T,c.ph)}]);
  L.push([P.y,P.x,P.y,()=>drawUbini(P.x,P.y)]);
  bridges3(L);
- {const cx=P.x,cy=P.y+CAM.back,bs=L.filter(o=>o[6]);L.forEach(o=>{o[7]=o[0]});
-  for(let ps=0;ps<2;ps++)for(const B of bs){const[x0,y0,x1,y1]=B[6];
-   for(const O of L){if(O===B)continue;const ob=O[6],a0=ob?ob[0]:O[1]-7,a1=ob?ob[2]:O[1]+7,b0=ob?ob[1]:O[7]-7,b1=ob?ob[3]:O[7];let r=0;
+ {const cx=P.x,cy=P.y+CAM.back,bs=L.filter(o=>o[6]);
+  for(const O of L){if(O[6])continue;const o7=O[0],a0=O[1]-7,a1=O[1]+7,b0=o7-7,b1=o7;let lo=-1e9,hi=1e9;
+   for(const B of bs){const[x0,y0,x1,y1]=B[6];let r=0;
     if(b0>=y1-1)r=cy>=y1?1:-1;else if(b1<=y0+1)r=cy<=y0?1:-1;else if(a1<=x0+1)r=cx<=x0?1:-1;else if(a0>=x1-1)r=cx>=x1?1:-1;
-    if(r>0&&O[0]<=B[0])O[0]=B[0]+.01;else if(r<0&&O[0]>=B[0])O[0]=B[0]-.01}}}
+    if(r>0){if(B[0]+.01>lo)lo=B[0]+.01}else if(r<0){if(B[0]-.01<hi)hi=B[0]-.01}}
+   let k=o7;if(k<lo)k=lo;if(k>hi)k=hi;O[0]=k}}
  L.sort((a,b)=>a[0]-b[0]);let occ=false;L.forEach(o=>{if(o[4]&&o[0]>P.y+4&&o[0]-P.y<150&&Math.abs(o[1]-P.x)<80&&(!o[5]))occ=true;if(o[4])o[3]();else bb(o[1],o[2],o[3])});
  if(occ){g.globalAlpha=.62;bb(P.x,P.y,()=>drawUbini(P.x,P.y));g.globalAlpha=1}
  // 팝업
