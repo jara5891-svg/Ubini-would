@@ -1244,7 +1244,8 @@ function scAct(){
 /* ---------- 우비니 시티: 상점가 ---------- */
 const CCX=500,CCY=300,CRR=190;
 function cityIn(x,y){const dx=x-CCX,dy=y-CCY,d=Math.hypot(dx,dy);return(d<172&&Math.hypot(dx,dy*1.2)>34)||(dy>150&&dy<250&&Math.abs(dx)<24)}
-const CPOS=[140,185,230,270,310,355,40].map((deg,i)=>{const a=deg*Math.PI/180,x=CCX+CRR*Math.cos(a),y=CCY+CRR*Math.sin(a),f=Math.atan2(CCY-y,CCX-x),w=[44,44,48,64,48,44,44][i];return{x,y,f,w,D:28,dx:x+Math.cos(f)*12,dy:y+Math.sin(f)*12}});
+const CSLOT=Array.from({length:20},(_,m)=>107.5+m*325/19),CSHI=[1,3,5,7,9,11,13,15,17];
+const CPOS=CSHI.map(m=>{const deg=CSLOT[m],a=deg*Math.PI/180,x=CCX+CRR*Math.cos(a),y=CCY+CRR*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);return{x,y,f,deg,w:56,D:34,dx:x+Math.cos(f)*14,dy:y+Math.sin(f)*14}});
 const CSHOPS=[
  {n:'꽃집',e:'🌷',roof:'#ff8fb8',wall:'#fff2f7',k:'꽃지니',g:'어서 와요~ 꽃향기 좋죠? 🌷',it:[{e:'🌱',n:'꽃씨 5개',p:150,f:'seed'},{e:'🌸',n:'꽃 한 송이',p:90,f:'inv',k:'flower'}]},
  {n:'과일 가게',e:'🍎',roof:'#e8453c',wall:'#fff1e0',k:'과일왕 아저씨',g:'싱싱한 과일이 왔어요! 먹으면 힘이 불끈!',it:[{e:'🍎',n:'사과',p:80,f:'inv',k:'apple'},{e:'🍊',n:'오렌지',p:90,f:'inv',k:'orange'},{e:'🍑',n:'복숭아',p:100,f:'inv',k:'peach'}]},
@@ -1252,6 +1253,8 @@ const CSHOPS=[
  {n:'카페',e:'☕',roof:'#8b5a2b',wall:'#f7ead8',k:'바리스타 라떼',g:'어서 오세요. 오늘의 케이크는 힘이 솟는 맛이에요 🍰',it:[{e:'☕',n:'따뜻한 커피',p:100,f:'msg',m:'☕ 후루룹~ 따뜻하고 기분 좋아요!'},{e:'🍰',n:'힘 솟는 케이크',p:300,f:'pw'}]},
  {n:'매입소',e:'💰',roof:'#4fae6a',wall:'#f2f7e8',k:'큰손 사장님',g:'물건 사요! 시티에서는 섬보다 30% 더 쳐줍니다!',it:'sell'},
  {n:'여행사',e:'🎫',roof:'#5b8de8',wall:'#eef3ff',k:'티켓 아가씨',g:'섬 여행 티켓, 포인트 없이 벨로도 살 수 있어요!',it:[{e:'🎫',n:'섬 여행 티켓',p:1000,f:'tk'}]},
+ {n:'빵집',e:'🍞',roof:'#d99a4a',wall:'#fff1dc',k:'빵돌이',g:'갓 구운 빵이에요! 먹으면 힘이 나요~',it:[{e:'🍞',n:'식빵',p:120,f:'msg',m:'🍞 냠냠 폭신폭신!'},{e:'🥐',n:'힘 크루아상',p:350,f:'pw'}]},
+ {n:'아이스크림',e:'🍦',roof:'#4fb8d8',wall:'#f0fbff',k:'아이스 언니',g:'시원한 아이스크림 어때요? 🍦',it:[{e:'🍦',n:'바닐라 아이스크림',p:100,f:'msg',m:'🍦 차갑고 달콤해요!'},{e:'🍧',n:'딸기 빙수',p:180,f:'msg',m:'🍧 머리가 띵~ 시원해요!'}]},
  {n:'기념품점',e:'🎁',roof:'#b58cff',wall:'#f6f0ff',k:'선물이 언니',g:'주민 친구에게 줄 선물을 골라 보세요!',it:[{e:'🌰',n:'도토리',p:40,f:'inv',k:'acorn'},{e:'💎',n:'보석',p:900,f:'inv',k:'gem'},{e:'🥬',n:'무',p:140,f:'inv',k:'turnip',nt:1}]}];
 function newCity(){const ids=VIL.map(v=>v.id).sort(()=>Math.random()-.5).slice(0,4);return{type:'city',x:CCX,y:CCY+120,tv:ids.map((id,i)=>({id,x:CCX+[-70,70,-60,80][i],y:CCY+[-60,-50,70,90][i],tx:CCX+[-70,70,-60,80][i],ty:CCY+[-60,-50,70,90][i],w:1+i,fl:1,mv:false,ux:0})),name:'우비니 시티'}}
 function startFlyCity(){trans(()=>{SC={type:'fly',t:0,dir:1,text:'✈ 우비니 시티로 가는 중...',next:()=>{SC=newCity();P.fx=1;P.fy=0}}})}
@@ -1295,29 +1298,43 @@ function drawCity(){rcBegin(320,192);const px=SC.x,py=SC.y;P.x=px;P.y=py+36;CFX=
  const cs=20,cx0=Math.floor((px-230)/cs),cx1=Math.ceil((px+230)/cs),cy0=Math.floor((py-230)/cs),cy1=Math.ceil((py+120)/cs);
  for(let gx=cx0;gx<cx1;gx++)for(let gy=cy0;gy<cy1;gy++){const x=gx*cs,y=gy*cs,mx=x+cs/2-CCX,my=y+cs/2-CCY,d=Math.hypot(mx,my);let col=null;
   if(d<46)col='#8d8798';else if(d<54)col='#d8cfbf';else if(d<178){const ch=(gx+gy)&1;col=d<96&&d>=70?(ch?'#a79fb2':'#9a93a6'):ch?'#cfc5b4':'#c4b9a7'}
-  else if(d<200){const ang=(Math.atan2(my,mx)*180/Math.PI+360)%360;if(CPOS.some((c,i)=>Math.abs(((ang-[140,185,230,270,310,355,40][i]+540)%360)-180)<9))col=((gx+gy)&1)?'#cfc5b4':'#c4b9a7'}
+  else if(d<200){const ang=(Math.atan2(my,mx)*180/Math.PI+360)%360;if(CPOS.some((c,i)=>Math.abs(((ang-c.deg+540)%360)-180)<9))col=((gx+gy)&1)?'#cfc5b4':'#c4b9a7'}
   if(!col&&my>150&&my<260&&Math.abs(mx)<26)col=((gx+gy)&1)?'#cfc5b4':'#c4b9a7';
   if(col)face([[x,y,.5],[x+cs,y,.5],[x+cs,y+cs,.5],[x,y+cs,.5]],col,[0,0,-20])}
  flush3();
- const E=[],nr=(x,y)=>Math.abs(x-px)<300&&y>py-300&&y<py+140;
- const bld=(sh,c,i,deco)=>{const nx=Math.cos(c.f),ny=Math.sin(c.f),tx=-ny,ty=nx,W2=c.w/2,D=c.D,H=i===3?64:i===2?60:deco?40:44,R=i===3?0:10;
-  const Pw=(u,v,z)=>[c.x+tx*u-nx*v,c.y+ty*u-ny*v,z],bx=(u0,u1,v0,v1,z0,z1,col)=>{const q=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>[c.x+tx*u-nx*v,c.y+ty*u-ny*v]),cen=[(q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2,(z0+z1)/2];
-   for(let k=0;k<4;k++){const a=q[k],b=q[(k+1)%4];face([[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1]],col,cen)}face(q.map(p=>[p[0],p[1],z1]),col,cen)};
-  begin3();bx(-W2,W2,0,D,0,H,sh.wall);
-  if(R){const cn=[c.x-nx*D/2,c.y-ny*D/2,H+R/2];face([Pw(-W2-3,-4,H),Pw(W2+3,-4,H),Pw(W2+3,D/2,H+R),Pw(-W2-3,D/2,H+R)],sh.roof,cn,false,true);face([Pw(-W2-3,D+4,H),Pw(W2+3,D+4,H),Pw(W2+3,D/2,H+R),Pw(-W2-3,D/2,H+R)],sh.roof,cn,false,true);
-   face([Pw(-W2,0,H),Pw(-W2,D,H),Pw(-W2,D/2,H+R)],sh.wall,cn,false,true);face([Pw(W2,0,H),Pw(W2,D,H),Pw(W2,D/2,H+R)],sh.wall,cn,false,true)}
-  else{bx(-W2-2,W2+2,-3,D+1,H,H+5,sh.roof);bx(-W2+6,W2-6,-1,2,H+5,H+14,'#b8b8c8');[-W2+2,W2-2].forEach(u=>{const p=Pw(u,0,H+5);cylF(p[0],p[1],1.6,.3,H+5,H+22,'#9a9aa8',5)})}
-  if(i===2&&!deco){bx(-W2-1,-W2+14,-1,15,H,H+26,'#c9c3b8');bx(-W2+2,-W2+12,-1.6,-.6,H+8,H+20,'#f6f1e0')}
-  const ww=[-W2+5,W2-13];ww.forEach(u=>{bx(u,u+8,-.6,.4,H*.55,H*.55+14,'#ffd98a');bx(u,u+8,-.6,.4,8,22,'#bfe6ff')});bx(-6,6,-.7,.5,0,22,'#7a4a2a');
-  [-W2+3,W2-3].forEach(u=>{const p=Pw(u,-2,0);cylF(p[0],p[1],2,2,0,H*.5,'#e9d8b4',6)});
-  face([Pw(-W2+1,0,30),Pw(W2-1,0,30),Pw(W2-1,-8,23),Pw(-W2+1,-8,23)],sh.roof,[c.x,c.y,26],false,true);flush3();
-  if(!deco){text3(sh.e+' '+sh.n,c.x,c.y+4,H+R+10,'bold 9px Jua,sans-serif','#fff','rgba(0,0,0,.55)',2.5);
-   if(Math.hypot(px-c.dx,py-c.dy)<26)text3('▼ A',c.x,c.y+4,H+R+22,'bold 9px Jua,sans-serif','#ffe27a','rgba(0,0,0,.6)',2.5)}};
- CSHOPS.forEach((sh,i)=>{const c=CPOS[i];if(!nr(c.x,c.y))return;E.push([c.y+Math.max(0,-Math.sin(c.f)*c.D)*.6-4,()=>bld(sh,c,i)])});
- const WC=['#f1c9a0','#d9e8f6','#f6e3b8','#e8d0e8','#cfe8d0','#f6d0d0'],RC=['#c0553a','#4a6fa8','#8b6a3a','#7a5aa8','#3a8a5a','#b84a5a'];
- [162,207,250,290,332,17,100,120].forEach((deg,i)=>{const a=deg*Math.PI/180,x=CCX+262*Math.cos(a),y=CCY+262*Math.sin(a),f=Math.atan2(CCY-y,CCX-x),c={x,y,f,w:40+i%3*6,D:30};if(!nr(x,y))return;const sh={wall:WC[i%6],roof:RC[i%6],e:'',n:''};E.push([y+Math.max(0,-Math.sin(f)*30)*.6-4,()=>bld(sh,c,9,true)])});
+const E=[],nr=(x,y)=>Math.abs(x-px)<340&&y>py-560&&y<py+150;
+ const WC=['#f1c9a0','#d9e8f6','#f6e3b8','#e8d0e8','#cfe8d0','#f6d0d0','#fff1dc','#e8e2d0'],RC=['#c0553a','#4a6fa8','#8b6a3a','#7a5aa8','#3a8a5a','#b84a5a','#d99a4a','#5a6a8a'];
+ const frame=(c)=>{const nx=Math.cos(c.f),ny=Math.sin(c.f),tx=-ny,ty=nx;return{nx,ny,Pw:(u,v,z)=>[c.x+tx*u-nx*v,c.y+ty*u-ny*v,z],bx:(u0,u1,v0,v1,z0,z1,col)=>{const q=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>[c.x+tx*u-nx*v,c.y+ty*u-ny*v]),cen=[(q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2,(z0+z1)/2];
+   for(let k=0;k<4;k++){const a=q[k],b=q[(k+1)%4];face([[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1]],col,cen)}face(q.map(p=>[p[0],p[1],z1]),col,cen)}}};
+ const bld=(sh,c,i,deco)=>{const{nx,ny,Pw,bx}=frame(c),W2=c.w/2,D=c.D,big=i===3&&!deco,tw=i===2&&!deco,H=big?70:tw?64:46+(deco?(c.v||0):0),R=big?0:11,trim='#f3ead2',cc=[c.x-nx*D/2,c.y-ny*D/2,H/2];
+  const fq=(u0,u1,v,z0,z1,col)=>face([Pw(u0,v,z0),Pw(u1,v,z0),Pw(u1,v,z1),Pw(u0,v,z1)],col,cc,true,true);
+  begin3();bx(-W2-1,W2+1,-1.5,D,0,7,'#8d8798');bx(-W2,W2,0,D,7,H,sh.wall);bx(-W2-.8,W2+.8,-.8,D,H*.52-2,H*.52+1.5,trim);
+  if(R){const cn=[c.x-nx*D/2,c.y-ny*D/2,H+R/2];face([Pw(-W2-3,-5,H),Pw(W2+3,-5,H),Pw(W2+3,D/2,H+R),Pw(-W2-3,D/2,H+R)],sh.roof,cn,false,true);face([Pw(-W2-3,D+5,H),Pw(W2+3,D+5,H),Pw(W2+3,D/2,H+R),Pw(-W2-3,D/2,H+R)],sh.roof,cn,false,true);
+   face([Pw(-W2,0,H),Pw(-W2,D,H),Pw(-W2,D/2,H+R)],sh.wall,cn,false,true);face([Pw(W2,0,H),Pw(W2,D,H),Pw(W2,D/2,H+R)],sh.wall,cn,false,true);
+   bx(-W2-3,W2+3,-6,-4,H-2,H+1,trim);bx(W2-12,W2-6,D*.5-3,D*.5+3,H,H+R+9,'#a0623c');bx(-6,6,-4.5,-2,H+R*.4,H+R*.4+7,sh.wall);bx(-6.8,6.8,-5.2,-1.6,H+R*.4+7,H+R*.4+9,sh.roof)}
+  else{bx(-W2-2,W2+2,-4,D+1,H,H+5,sh.roof);bx(-W2+5,W2-5,-1.5,2,H+5,H+16,'#b8b8c8');bx(-12,12,-2.5,2.5,H+16,H+19,'#a7a7b8');[-W2+3,W2-3].forEach(u=>{const p=Pw(u,-1,H+5);cylF(p[0],p[1],1.6,.4,H+5,H+24,'#9a9aa8',5)})}
+  if(tw){bx(-W2-1,-W2+15,-2,16,H,H+30,'#c9c3b8');bx(-W2+1,-W2+13,-3,-1.5,H+8,H+22,'#f6f1e0');bx(-W2-2,-W2+16,-3,17,H+30,H+34,'#c0553a')}
+  bx(-9,9,-1.8,.3,0,27,trim);bx(-6.5,6.5,-1.3,.5,0,24,'#7a4a2a');bx(-4,4,-1.4,.6,12,21,'#ffe9a0');bx(-10,10,-5,-1,0,1.5,'#a9a4ae');
+  [-1,1].forEach(sg=>{const u=sg*(W2-13);bx(u-5.5,u+5.5,-1.2,.2,10,26,trim);bx(u-4.5,u+4.5,-1.5,.5,11,23,'#bfe6ff');bx(u-3,u+3,-1.5,.5,23,26,'#bfe6ff');bx(u-6.5,u+6.5,-3,-.5,8,10.5,trim);
+   const p=Pw(sg*(W2-5)*(sg>0?1:1)+(sg>0?-8:8),-5,0);cylF(p[0],p[1],2.3,1.8,0,5,'#c0603a',6);sphF(p[0],p[1],8,3.4,3.4,3,i%2?'#ff7aa8':'#ffd23f',0)});
+  [-1,0,1].forEach(k=>{const u=k*(W2*.55);bx(u-4,u+4,-1.2,.2,H*.52+5,H*.52+22,trim);fq(u-3.3,u+3.3,-1.4,H*.52+6,H*.52+21,'#ffd98a');fq(u-3.3,-0+u+3.3,-1.45,H*.52+13.4,H*.52+14.2,'#a9743a');bx(u-5.5,u-4,-1.4,0,H*.52+6,H*.52+21,sh.roof);bx(u+4,u+5.5,-1.4,0,H*.52+6,H*.52+21,sh.roof);bx(u-5,u+5,-2.8,-.4,H*.52+3,H*.52+5,trim)});
+  for(let k=0;k<6;k++){const ua=-W2+1+k*(W2*2-2)/6,ub=ua+(W2*2-2)/6;face([Pw(ua,-1,30),Pw(ub,-1,30),Pw(ub,-10,23),Pw(ua,-10,23)],k%2?'#ffffff':sh.roof,cc,false,true)}
+  bx(-W2+3,W2-3,-2.2,-.8,31,40,'#3b3340');flush3();
+  if(!deco){text3(sh.e+' '+sh.n,c.x,c.y+4,H+R+14,'bold 9px Jua,sans-serif','#fff','rgba(0,0,0,.6)',2.5);
+   if(Math.hypot(px-c.dx,py-c.dy)<26)text3('▼ A',c.x,c.y+4,H+R+28,'bold 9px Jua,sans-serif','#ffe27a','rgba(0,0,0,.6)',2.5)}
+  else text3(['🥖','🧸','📚','💈','👒','🎵','🧁','🕯'][i%8],c.x,c.y+4,H+R+10,'bold 9px Jua,sans-serif','#fff','rgba(0,0,0,.4)',2)};
+ const tower=(c,H,wall,roof,fine)=>{const{nx,ny,Pw,bx}=frame(c),W2=c.w/2,D=c.D,cc=[c.x-nx*D/2,c.y-ny*D/2,H/2],fq=(u0,u1,z0,z1,col)=>face([Pw(u0,-.3,z0),Pw(u1,-.3,z0),Pw(u1,-.3,z1),Pw(u0,-.3,z1)],col,cc,true,true);
+  begin3();bx(-W2,W2,0,D,0,H,wall);bx(-W2-2,W2+2,-2,D+2,H,H+4,roof);bx(-W2+6,W2-6,4,D-4,H+4,H+10,roof);
+  if(fine){const cols=Math.max(2,Math.floor(c.w/11)),cw=(c.w-8)/cols;for(let r=0;r<Math.floor((H-14)/13);r++)for(let k=0;k<cols;k++){const u=-W2+4+k*cw+1.5,z=10+r*13;fq(u,u+cw-3,z,z+8,((r*7+k*3+(c.sd|0))%5)?'#bfe6ff':'#ffd98a')}}
+  else for(let r=0;r<Math.floor((H-14)/13);r++){const z=10+r*13;fq(-W2+4,W2-4,z,z+6,'#a9d4f0')}
+  if(c.sd%3===0)cylF(c.x-nx*D/2,c.y-ny*D/2,1,.6,H+10,H+34,'#888',5);flush3()};
+ const nrt=(x,y)=>Math.abs(x-px)<420&&y>py-620&&y<py+150;
+ for(let m=0;m<20;m++){const deg=CSLOT[m],a=deg*Math.PI/180,x=CCX+CRR*Math.cos(a),y=CCY+CRR*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);
+  const si=CSHI.indexOf(m);if(si>=0){const c=CPOS[si];if(nr(c.x,c.y))E.push([c.y+Math.max(0,-Math.sin(c.f)*c.D)*.6-4,()=>bld(CSHOPS[si],c,si,false)])}
+  else if(nr(x,y)&&Math.sin(deg*Math.PI/180)<.9){const c={x,y,f,w:56,D:34,v:(m*5)%10},sh={wall:WC[m%8],roof:RC[(m*3)%8]};E.push([y+Math.max(0,-Math.sin(f)*34)*.6-4,()=>bld(sh,c,m,true)])}}
+ for(let m=0;m<26;m++){const deg=100+m*(325/25)*1,a=deg*Math.PI/180,rr=262,x=CCX+rr*Math.cos(a),y=CCY+rr*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);if(!nrt(x,y)||Math.sin(a)>.55)continue;const c={x,y,f,w:58,D:38,sd:m},H=74+(m*37)%48;E.push([y+Math.max(0,-Math.sin(f)*38)*.6-8,()=>tower(c,H,WC[(m+2)%8],RC[(m*5)%8],true)])}
+ for(let m=0;m<30;m++){const deg=95+m*(335/29),a=deg*Math.PI/180,rr=345,x=CCX+rr*Math.cos(a),y=CCY+rr*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);if(!nrt(x,y)||Math.sin(a)>.55)continue;const c={x,y,f,w:70,D:44,sd:m+1},H=130+(m*53)%90;E.push([y+Math.max(0,-Math.sin(f)*44)*.6-12,()=>tower(c,H,['#c9d3e0','#d8cfc0','#b8c6d8','#e0d0d0'][m%4],['#6a7a92','#7a6a5a','#5a6a82','#8a5a5a'][m%4],false)])}
  for(let i=0;i<12;i++){const a=(i*30+15)*Math.PI/180,lx=CCX+160*Math.cos(a),ly=CCY+160*Math.sin(a);if(!nr(lx,ly))continue;E.push([ly,()=>{begin3();cylF(lx,ly,1.2,1.2,0,28,'#3f6a5e',6);cylF(lx,ly,2.6,2.6,28,34,'#3f6a5e',6);sphF(lx,ly,34,3.2,3.2,3.6,'#ffe9a0',0);flush3()}])}
- for(let i=0;i<46;i++){const a=(i*47)%360*Math.PI/180,rr=300+((i*37)%90),tx=CCX+rr*Math.cos(a),ty=CCY+rr*Math.sin(a);if(!nr(tx,ty))continue;E.push([ty,()=>{begin3();cylF(tx,ty,2.5,3.2,0,18,'#8b5a2b',6);[[-7,0],[7,0],[0,-6],[-4,4],[4,4]].forEach(q=>sphF(tx+q[0],ty+q[1],21,8,7,4,'#3fae5a',0));flush3()}])}
  if(nr(CCX,CCY))E.push([CCY,()=>{begin3();ecyl(CCX,CCY,38,28,.5,5,'#d8dde5');ecyl(CCX,CCY,32,23,5,6.5,'#7ec8ff');cylF(CCX,CCY,7,8,6.5,17,'#cfd6e0',8);ecyl(CCX,CCY,18,13,17,19,'#d8dde5');ecyl(CCX,CCY,14,10,19,20.5,'#7ec8ff');cylF(CCX,CCY,2.5,3.5,20,34,'#cfd6e0',8);sphF(CCX,CCY,38,4,4,4.5,'#f1f4f8',1);flush3()}]);
  E.push([CCY+262,()=>plane3(CCX,CCY+262,.7)]);
  E.push([py,()=>bb(px,py,()=>drawUbini(px,py))]);
