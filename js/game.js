@@ -1212,7 +1212,7 @@ function moveIn(id){const v=VIL.find(q=>q.id===id);if(!v)return;if(!S.kits.inclu
 function candidates(){return VIL.filter(v=>v.away&&!S.kits.includes(v.id)&&!S.hd[v.id])}
 function flightPanel(){if(popCount()>=MAXP){toast('섬이 가득 찼어요 ('+MAXP+'/'+MAXP+')');return}if(!candidates().length){toast('모든 친구가 이미 우리 섬에 있어요!');return}
  openPanel('✈ 비행 출발','<p>티켓 1장을 써요 (남은 티켓 '+S.tk+'장)</p><p>어느 섬에 누가 기다리고 있을지는 도착해 봐야 알아요! 🎲</p><div class="row"><button class="btn y" data-a="flyto">출발하기 ✈</button><button class="btn g" data-a="flyno">다음에 갈래요</button></div>','fly')}
-function inb(x,y){if(SC.type==='air')return!(x<10||x>246||y<92||y>190||(x>126&&x<196&&y>126&&y<152));return((x-128)/98)**2+((y-112)/52)**2<1&&!(Math.abs(x-52)<26&&Math.abs(y-134)<10)}
+function inb(x,y){if(SC.type==='city')return!(x<14||x>CITYW-14||y<100||y>180||Math.hypot(x-460,(y-146)*1.3)<17);if(SC.type==='air')return!(x<10||x>246||y<92||y>190||(x>126&&x<196&&y>126&&y<152));return((x-128)/98)**2+((y-112)/52)**2<1&&!(Math.abs(x-52)<26&&Math.abs(y-134)<10)}
 function scMove(dt,busy){let mx=0,my=0;
  if(!busy){mx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0);my=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);if(!mx&&!my){mx=jv[0];my=jv[1]}const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}}
  P.moving=Math.hypot(mx,my)>.1;
@@ -1222,6 +1222,7 @@ function scMove(dt,busy){let mx=0,my=0;
 function scUpdate(dt){const busy=dlgOpen||panelOpen;
  if(SC.type==='fly'){SC.t+=dt;if(SC.t>=3&&!SC.done){SC.done=true;trans(SC.next)}return}
  scMove(dt,busy);
+ if(SC.type==='city'){cityUpd(dt,busy);return}
  if(SC.type==='air'){if(SC.y>=188&&SC.x<76&&!busy)leaveAir();return}
  const near=Math.hypot(SC.x-SC.vx,SC.y-SC.vy)<80;SC.vmv=false;
  if(!(busy&&near)){SC.vw-=dt;if(SC.vw<=0){for(let k=0;k<8;k++){const tx=40+Math.random()*180,ty=70+Math.random()*80;if(inb(tx,ty)){SC.vtx=tx;SC.vty=ty;break}}SC.vw=2+Math.random()*4}
@@ -1229,19 +1230,82 @@ function scUpdate(dt){const busy=dlgOpen||panelOpen;
   if(d>2){const s=22*dt,nx=SC.vx+dx/d*s,ny=SC.vy+dy/d*s;if(inb(nx,ny)&&Math.hypot(SC.x-nx,SC.y-ny)>16){SC.vx=nx;SC.vy=ny;SC.vmv=true;SC.vux=dx/d;if(Math.abs(dx)>1)SC.vfl=dx>0?1:-1}else{SC.vtx=SC.vx;SC.vty=SC.vy;SC.vw=.3}}}}
 function scAct(){
  if(SC.type==='fly')return;
+ if(SC.type==='city'){cityAct();return}
  if(SC.type==='air'){
   if(SC.y>170&&SC.x<90){leaveAir();return}
-  if(Math.hypot(SC.x-112,SC.y-160)<52||(SC.x>110&&SC.x<212&&SC.y>112&&SC.y<168)){
-   if(popCount()>=MAXP){say('조종사 부웅',['부웅~ 섬이 꽉 찼어! 주민은 최대 '+MAXP+'명까지만 살 수 있어.','누가 섬을 떠나고 싶어 하면 그때 다시 와!']);return}
-   if(!candidates().length){say('조종사 부웅',['부웅~ 모든 섬의 친구들이 벌써 우리 섬에 있거나 집을 기다리고 있어!','집 키트를 가방에서 놓아줘. 다음에 또 놀러 와!']);return}
-   if(S.tk<1){say('조종사 부웅',['부웅~ 비행기를 타려면 티켓이 있어야 해!','상점 안 자판기에서 포인트로 살 수 있어. 티켓은 1회용이야!']);return}
-   say('조종사 부웅',['부웅~ 비행장에 어서 와!','다른 섬에는 아직 친구들이 살고 있어. 어느 섬일지는 랜덤이야!','비행기 타고 만나러 갈래?'],flightPanel);return}
+  if(Math.hypot(SC.x-112,SC.y-160)<52||(SC.x>110&&SC.x<212&&SC.y>112&&SC.y<168)){say('조종사 부웅',['부웅~ 비행장에 어서 와!','어디로 날아갈까? 섬 여행도, 우비니 시티도 좋아!'],airMenu);return}
   toast('조종사 부웅에게 말을 걸어보세요 ✈');return}
  const v=VIL.find(q=>q.id===SC.vid);
  if(v&&Math.hypot(SC.x-SC.vx,SC.y-SC.vy)<54){
   say(v.n,[pick(v.L),(TALK[v.id]&&TALK[v.id].inv)||'네 섬에 놀러 가도 돼?'],()=>openPanel('✈ 이사 초대','<p>'+v.n+'을(를) 우리 섬으로 데려갈까요? 집 키트를 받아요 🏠</p><div class="row"><button class="btn y" data-a="inv">데려가기 ✈</button><button class="btn g" data-a="invno">조금 더 놀기</button></div>','inv'));return}
  if(Math.hypot(SC.x-52,SC.y-134)<44){openPanel('✈ 비행기','<p>우리 섬으로 돌아갈까요?</p><div class="row"><button class="btn y" data-a="goback">돌아가기</button><button class="btn g" data-a="invno">더 있을래요</button></div>','back');return}
  toast('친구에게 다가가 A를 눌러보세요')}
+
+/* ---------- 우비니 시티: 상점가 ---------- */
+const CITYW=920;
+const CSHOPS=[
+ {n:'꽃집',e:'🌷',roof:'#ff8fb8',wall:'#fff2f7',k:'꽃지니',g:'어서 와요~ 꽃향기 좋죠? 🌷',it:[{e:'🌱',n:'꽃씨 5개',p:150,f:'seed'},{e:'🌸',n:'꽃 한 송이',p:90,f:'inv',k:'flower'}]},
+ {n:'과일 가게',e:'🍎',roof:'#e8453c',wall:'#fff1e0',k:'과일왕 아저씨',g:'싱싱한 과일이 왔어요! 먹으면 힘이 불끈!',it:[{e:'🍎',n:'사과',p:80,f:'inv',k:'apple'},{e:'🍊',n:'오렌지',p:90,f:'inv',k:'orange'},{e:'🍑',n:'복숭아',p:100,f:'inv',k:'peach'}]},
+ {n:'가구점',e:'🪑',roof:'#a8743a',wall:'#fff4e0',k:'우드 사장님',g:'우리 집을 꾸밀 가구가 가득해요!',it:'fur'},
+ {n:'카페',e:'☕',roof:'#8b5a2b',wall:'#f7ead8',k:'바리스타 라떼',g:'어서 오세요. 오늘의 케이크는 힘이 솟는 맛이에요 🍰',it:[{e:'☕',n:'따뜻한 커피',p:100,f:'msg',m:'☕ 후루룹~ 따뜻하고 기분 좋아요!'},{e:'🍰',n:'힘 솟는 케이크',p:300,f:'pw'}]},
+ {n:'매입소',e:'💰',roof:'#4fae6a',wall:'#f2f7e8',k:'큰손 사장님',g:'물건 사요! 시티에서는 섬보다 30% 더 쳐줍니다!',it:'sell'},
+ {n:'여행사',e:'🎫',roof:'#5b8de8',wall:'#eef3ff',k:'티켓 아가씨',g:'섬 여행 티켓, 포인트 없이 벨로도 살 수 있어요!',it:[{e:'🎫',n:'섬 여행 티켓',p:1000,f:'tk'}]},
+ {n:'기념품점',e:'🎁',roof:'#b58cff',wall:'#f6f0ff',k:'선물이 언니',g:'주민 친구에게 줄 선물을 골라 보세요!',it:[{e:'🌰',n:'도토리',p:40,f:'inv',k:'acorn'},{e:'💎',n:'보석',p:900,f:'inv',k:'gem'},{e:'🥬',n:'무',p:140,f:'inv',k:'turnip',nt:1}]}];
+const CDX=i=>130+110*i;
+function newCity(){const ids=VIL.map(v=>v.id).sort(()=>Math.random()-.5).slice(0,4);return{type:'city',x:60,y:140,tv:ids.map((id,i)=>({id,x:200+i*190,y:130+(i%2)*30,tx:200+i*190,ty:140,w:1+i,fl:1,mv:false,ux:0})),name:'우비니 시티'}}
+function startFlyCity(){trans(()=>{SC={type:'fly',t:0,dir:1,text:'✈ 우비니 시티로 가는 중...',next:()=>{SC=newCity();P.fx=1;P.fy=0}}})}
+function airMenu(){openPanel('✈ 어디로 갈까요?','<p>🎲 섬 여행: 티켓 1장 (남은 '+S.tk+'장), 새 친구를 만나요</p><p>🏙 우비니 시티: 가게가 가득한 상점가! 무료예요</p><div class="row"><button class="btn y" data-a="fisl">🎲 섬 여행</button><button class="btn y" data-a="fcity">🏙 우비니 시티</button></div><div class="row"><button class="btn g" data-a="flyno">다음에 갈래요</button></div>','dest')}
+function islandTrip(){
+ if(popCount()>=MAXP){say('조종사 부웅',['부웅~ 섬이 꽉 찼어! 주민은 최대 '+MAXP+'명까지만 살 수 있어.','누가 섬을 떠나고 싶어 하면 그때 다시 와!']);return}
+ if(!candidates().length){say('조종사 부웅',['부웅~ 모든 섬의 친구들이 벌써 우리 섬에 있거나 집을 기다리고 있어!','집 키트를 가방에서 놓아줘. 다음에 또 놀러 와!']);return}
+ if(S.tk<1){say('조종사 부웅',['부웅~ 섬 여행에는 티켓이 필요해!','상점 자판기나 시티 여행사에서 살 수 있어. 티켓은 1회용이야!']);return}
+ say('조종사 부웅',['다른 섬에는 아직 친구들이 살고 있어. 어느 섬일지는 랜덤이야!','비행기 타고 만나러 갈래?'],flightPanel)}
+function cityUpd(dt,busy){
+ SC.tv.forEach(t=>{const near=Math.hypot(SC.x-t.x,SC.y-t.y)<70;t.mv=false;if(busy&&near)return;t.w-=dt;if(t.w<=0){for(let k=0;k<8;k++){const tx=40+Math.random()*(CITYW-80),ty=106+Math.random()*70;if(inb(tx,ty)&&Math.abs(tx-t.x)<220){t.tx=tx;t.ty=ty;break}}t.w=2+Math.random()*4}
+  const dx=t.tx-t.x,dy=t.ty-t.y,d=Math.hypot(dx,dy);if(d>2){const sp=22*dt,nx=t.x+dx/d*sp,ny=t.y+dy/d*sp;if(inb(nx,ny)&&Math.hypot(SC.x-nx,SC.y-ny)>16){t.x=nx;t.y=ny;t.mv=true;t.ux=dx/d;if(Math.abs(dx)>1)t.fl=dx>0?1:-1}else{t.tx=t.x;t.ty=t.y;t.w=.3}}})}
+function cityAct(){
+ for(let i=0;i<CSHOPS.length;i++)if(Math.abs(SC.x-CDX(i))<30&&SC.y<124){const sh=CSHOPS[i];try{beep(520,.07,'triangle',.04)}catch(e){}say(sh.k,[sh.g],()=>cshopPanel(i));return}
+ const t=SC.tv.find(q=>Math.hypot(SC.x-q.x,SC.y-q.y)<44);
+ if(t){const v=VIL.find(q=>q.id===t.id);if(v){evt('talk',1,v.id);say(v.n,[pick(v.L),'우비니 시티는 정말 신나는 곳이야!']);return}}
+ if(Math.hypot(SC.x-36,SC.y-150)<54){openPanel('✈ 비행기','<p>우리 섬으로 돌아갈까요?</p><div class="row"><button class="btn y" data-a="goback">돌아가기</button><button class="btn g" data-a="invno">더 놀기</button></div>','back');return}
+ if(Math.hypot(SC.x-460,(SC.y-146)*1.3)<40){toast('⛲ 분수대에서 물이 졸졸~ 소원을 빌어봐요');return}
+ toast('가게 문 앞에서 A를 누르면 들어가요 🏪')}
+function cshopPanel(i){const sh=CSHOPS[i];let h='<p>💰 '+S.money.toLocaleString()+'벨 · 가방 '+cnt()+'/'+S.cap+'</p>';
+ if(sh.it==='sell'){const ks=Object.keys(S.inv).filter(k=>k!=='turnip');h+=ks.length?'<div class="grid">'+ks.map(k=>{const p=Math.round(IT[k].p*1.3);return'<div class="cell"><span class="e">'+(IT[k].e)+'</span>'+IT[k].n+' ×'+S.inv[k]+'<br>개당 '+p+'벨<br><button class="btn y" data-a="csl" data-v="'+k+':1" style="padding:2px 8px">1개</button> <button class="btn y" data-a="csl" data-v="'+k+':a" style="padding:2px 8px">모두</button></div>'}).join('')+'</div>':'<p>팔 물건이 없어요. 낚시, 곤충 채집, 땅파기로 모아 봐요!</p>'}
+ else{const its=sh.it==='fur'?FORD.map(k=>({e:'🪑',n:FUR[k].n,p:FUR[k].p,f:'fur',k})):sh.it;h+='<div class="grid">'+its.map((it,j)=>'<div class="cell"><span class="e">'+it.e+'</span>'+it.n+'<br>'+it.p+'벨<br><button class="btn y" data-a="cby" data-v="'+i+':'+j+'" style="padding:2px 10px">사기</button></div>').join('')+'</div>'}
+ openPanel(sh.e+' '+sh.n,h,'cshop');cityI=i}
+let cityI=0;
+function cityBuy(v){const[i,j]=v.split(':').map(Number),sh=CSHOPS[i],its=sh.it==='fur'?FORD.map(k=>({e:'🪑',n:FUR[k].n,p:FUR[k].p,f:'fur',k})):sh.it,it=its[j];if(!it)return;
+ if(S.money<it.p){toast('벨이 부족해요 💸');sfx.bad();return}
+ if(it.f==='inv'){if(cnt()+1>S.cap){toast('가방이 가득 찼어요!');sfx.bad();return}S.inv[it.k]=(S.inv[it.k]||0)+1}
+ else if(it.f==='seed')S.seeds+=5;
+ else if(it.f==='fur')S.fu[it.k]=(S.fu[it.k]||0)+1;
+ else if(it.f==='tk')S.tk++;
+ else if(it.f==='pw'){S.pw=Math.min(9,(S.pw||0)+1);tnSet()}
+ S.money-=it.p;money();sfx.coin();save();toast(it.f==='pw'?'🍰 냠냠! 💪 힘이 솟아요 (×'+S.pw+')':it.f==='msg'?it.m:it.f==='tk'?'🎫 티켓을 샀어요! (남은 '+S.tk+'장)':it.f==='fur'?'🛋 '+it.n+'을(를) 샀어요! 집에서 놓아 보세요':it.e+' '+it.n+' 구매!');cshopPanel(cityI)}
+function citySell(v){const[k,m]=v.split(':');const n=m==='a'?(S.inv[k]||0):1;if(!(S.inv[k]>=n)||!n)return;S.inv[k]-=n;if(!S.inv[k])delete S.inv[k];S.money+=Math.round(IT[k].p*1.3)*n;evt('sell',n);money();sfx.coin();save();cshopPanel(cityI)}
+function drawCity(){const W=CITYW;rcBegin(256,192);const cx=Math.max(128,Math.min(W-128,SC.x));P.x=cx;CFX=cx;F*=1.5;CY=vh*.6+F*yc_(0,0)/zc_(0,0);begin3();
+ const sky=g.createLinearGradient(0,0,0,vh);sky.addColorStop(0,'#74c3f2');sky.addColorStop(.55,'#e8f7ff');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=sky;g.fillRect(0,0,vw,vh);
+ cloud(((T*4)%(vw+200))-60,vh*.1,18,.9);cloud(((T*3+160)%(vw+200))-60,vh*.18,13,.85);g.fillStyle='#7fd06b';g.fillRect(0,vh*.2,vw,vh);
+ begin3();face([[-300,50,0],[W+300,50,0],[W+300,500,0],[-300,500,0]],'#7fd06b',[0,0,-20]);
+ face([[-300,94,.2],[W+300,94,.2],[W+300,110,.2],[-300,110,.2]],'#e8d9b0',[0,0,-20]);
+ face([[-300,110,.2],[W+300,110,.2],[W+300,170,.2],[-300,170,.2]],'#8a8f9a',[0,0,-20]);
+ face([[-300,170,.2],[W+300,170,.2],[W+300,182,.2],[-300,182,.2]],'#e8d9b0',[0,0,-20]);
+ for(let x=-200;x<W+200;x+=30)face([[x,139,.4],[x+16,139,.4],[x+16,141.5,.4],[x,141.5,.4]],'#ffffff',[0,0,-20]);flush3();
+ const E=[],near=x=>Math.abs(x-cx)<230;
+ CSHOPS.forEach((sh,i)=>{const dx=CDX(i);if(!near(dx))return;E.push([92,()=>{const x0=dx-46,x1=dx+46,H=44;begin3();boxF(x0,x1,56,92,0,H,sh.wall);boxF(x0-3,x1+3,54,95,H,H+5,sh.roof);
+  boxF(x0+6,dx-14,91.4,92.4,13,30,'#bfe6ff');boxF(dx+14,x1-6,91.4,92.4,13,30,'#bfe6ff');boxF(dx-7,dx+7,91.4,92.5,0,22,'#7a4a2a');
+  face([[x0+2,92,34],[x1-2,92,34],[x1-2,99,27],[x0+2,99,27]],sh.roof,[dx,96,30],false,true);flush3();
+  text3(sh.e+' '+sh.n,dx,92.6,H-7,'bold 9px Jua,sans-serif','#fff','rgba(0,0,0,.5)',2.5);
+  if(Math.abs(SC.x-dx)<30&&SC.y<124)text3('▼ A',dx,92.6,H+9,'bold 9px Jua,sans-serif','#ffe27a','rgba(0,0,0,.6)',2.5)}])});
+ for(let i=0;i<8;i++){const lx=CDX(i)-55;if(near(lx))E.push([100,()=>{begin3();cylF(lx,100,1,1,0,26,'#555',6);sphF(lx,100,27,3.5,3.5,3.5,'#ffe9a0',0);flush3()}])}
+ [60,300,620,880].forEach(tx=>{if(near(tx))E.push([176,()=>{begin3();cylF(tx,176,2.5,3.2,0,24,'#8b5a2b',6);[[-9,0],[9,0],[0,-8],[-6,5],[6,5]].forEach(q=>sphF(tx+q[0],176+q[1],25,8,7,4,'#3fae5a',0));flush3()}])});
+ if(near(460))E.push([146,()=>{begin3();ecyl(460,146,18,13,0,4,'#d8dde5');ecyl(460,146,14,10,4,5,'#7ec8ff');cylF(460,146,2,3,5,17,'#cfd6e0',8);sphF(460,146,19,6,6,3,'#9fdcff',0);flush3()}]);
+ if(near(36))E.push([150,()=>plane3(36,150,.7)]);
+ E.push([SC.y,()=>bb(SC.x,SC.y,()=>drawUbini(SC.x,SC.y))]);
+ SC.tv.forEach(t=>{const v=VIL.find(q=>q.id===t.id);if(v&&near(t.x))E.push([t.y,()=>bb(t.x,t.y,()=>drawVilAt(v,t.x,t.y,t.fl,t.mv,t.ux))])});
+ drawEnts(E);rcEnd();
+ g.setTransform(dpr,0,0,dpr,0,0);g.font='bold 16px Jua,sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(20,60,120,.6)';g.fillStyle='#fff';g.strokeText('🏙 '+SC.name,vw/2,vh*.12);g.fillText('🏙 '+SC.name,vw/2,vh*.12)}
 function drawPlane(x,y,s,fl){g.save();g.translate(x,y);g.scale(s*(fl||1),s);
  shadow(0,0,34,5);
  g.fillStyle='#ff5a5a';g.beginPath();g.moveTo(-26,-16);g.lineTo(-40,-34);g.lineTo(-31,-34);g.lineTo(-17,-17);g.closePath();g.fill();
@@ -1285,7 +1349,7 @@ function drawSC(){g.setTransform(dpr,0,0,dpr,0,0);
  }
  g.setTransform(1,0,0,1,0,0)}
 
-Object.assign(ACT,{flyto(){closePanel();const c=candidates();if(c.length&&S.tk>0){S.tk--;save();startFly(pick(c).id)}},flyno(){closePanel()},inv(){closePanel();startBack(SC&&SC.vid)},invno(){closePanel()},goback(){closePanel();startBack(null)}});
+Object.assign(ACT,{flyto(){closePanel();const c=candidates();if(c.length&&S.tk>0){S.tk--;save();startFly(pick(c).id)}},flyno(){closePanel()},inv(){closePanel();startBack(SC&&SC.vid)},invno(){closePanel()},goback(){closePanel();startBack(null)},fisl(){closePanel();islandTrip()},fcity(){closePanel();startFlyCity()},cby(v){cityBuy(v)},csl(v){citySell(v)}});
 
 
 /* ---------- 집 짓기 ---------- */
@@ -1888,7 +1952,7 @@ function drawSC3(){const air=SC.type==='air';rcBegin(256,192);
  if(!air){g.setTransform(dpr,0,0,dpr,0,0);g.font='bold 16px Jua,sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(20,60,120,.6)';g.fillStyle='#fff';g.strokeText('🏝 '+SC.name,vw/2,vh*.12);g.fillText('🏝 '+SC.name,vw/2,vh*.12)}}
 
 function draw0(){
- if(SC){if(SC.type==='fly')drawSC();else drawSC3();return}
+ if(SC){if(SC.type==='fly')drawSC();else if(SC.type==='city')drawCity();else drawSC3();return}
  if(MU){drawMuseumScene3();return}
  if(CS){drawClothesScene3();return}
  if(OFC){drawOfficeScene3();return}
