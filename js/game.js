@@ -438,7 +438,7 @@ const ACT={
  cl(){closePanel()}
 };
 $('pb').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v)});
-ACT.eat=function(k){if(!(S.inv[k]>0))return;S.inv[k]--;if(!S.inv[k])delete S.inv[k];S.pw=Math.min(9,(S.pw||0)+1);sfx.get();toast(IT[k].e+' 냠냠! 💪 힘이 솟아요 (삽으로 나무를 뽑을 수 있어요 ×'+S.pw+')');save();bagPanel()};
+ACT.eat=function(k){if(!(S.inv[k]>0))return;S.inv[k]--;if(!S.inv[k])delete S.inv[k];S.pw=Math.min(9,(S.pw||0)+1);tnSet();sfx.get();toast(IT[k].e+' 냠냠! 💪 힘이 솟아요 (삽으로 나무를 뽑을 수 있어요 ×'+S.pw+')');save();bagPanel()};
 
 /* ---------- 하루 ---------- */
 function spawnSpots(){spots=[];for(let i=0;i<36;i++){const p=rndFree();if(p)spots.push({tx:p[0],ty:p[1]})}}
@@ -446,7 +446,8 @@ function newDay(){S.day++;leaveRoll();trees.forEach(t=>t.fruit=true);rocks.forEa
 function sleep(){const f=$('fade');f.style.opacity=1;setTimeout(()=>{if(S.t<360){S.t=360}else{S.t=360;newDay()}toast('쿨쿨... 잘 잤다!');f.style.opacity=0},700)}
 
 /* ---------- 행동 ---------- */
-function setTool(i){if(PL){PL=null;toast('놓기를 취소했어요')}toolI=(i+TOOLS.length)%TOOLS.length;$('tl').innerHTML=toolIcon(TOOLS[toolI].id,TOOLS[toolI].e);$('tn').textContent=TOOLS[toolI].id==='seed'?`꽃씨 ${S.seeds}`:TOOLS[toolI].n;if(P.fish)P.fish=null}
+function setTool(i){if(PL){PL=null;toast('놓기를 취소했어요')}toolI=(i+TOOLS.length)%TOOLS.length;$('tl').innerHTML=toolIcon(TOOLS[toolI].id,TOOLS[toolI].e);tnSet();if(P.fish)P.fish=null}
+function tnSet(){const t=TOOLS[toolI],el=$('tn');if(!el)return;if(t.id==='shovel'){const w=S.pw||0;el.innerHTML='삽 <span style="color:'+(w?'#e8590c':'#9a8a78')+'">💪'+w+'</span>'}else el.textContent=t.id==='seed'?`꽃씨 ${S.seeds}`:t.n}
 function targetPt(){return[P.x+P.fx*26,P.y-8+P.fy*26]}
 function act(){
  initAudio();
@@ -481,7 +482,7 @@ function act(){
  if(id==='shovel'){P.swing=P.sm=.34;sfx.hit();
   {const ti=trees.findIndex(t=>t.tx===tx&&t.ty===ty);if(ti>=0){const tr=trees[ti];
    if(!(S.pw>0)){tr.shake=.4;toast('💪 힘이 없어요! 열매를 먹으면 나무를 뽑을 수 있어요');return}
-   S.pw--;trees.splice(ti,1);solid.delete(K(tx,ty));addDust(tx*TS+16,ty*TS+16,18,'#6a8a3a');addDust(tx*TS+16,ty*TS+10,10,'#8a5a30');sfx.get();
+   S.pw--;tnSet();trees.splice(ti,1);solid.delete(K(tx,ty));addDust(tx*TS+16,ty*TS+16,18,'#6a8a3a');addDust(tx*TS+16,ty*TS+10,10,'#8a5a30');sfx.get();
    if(tr.fruit)give(tr.kind,1,tx*TS+16,ty*TS+8);give('acorn',1,tx*TS+16,ty*TS+8);toast('🌳 영차! 나무를 뽑았어요 (남은 힘 '+S.pw+')');save();return}}
   const rk=rocks.find(r=>r.tx===tx&&r.ty===ty&&!r.gone);
   if(rk){rk.hit=.25;rk.hp--;addDust(tx*TS+16,ty*TS+14,10,'#9a9a9a');if(Math.random()<.3){const rp=pool(BD,ROCKB,dayInfo().m,isNightT()),bk=wpick(rp);if(bk&&critters.length<40){critters.push({k:bk,x:tx*TS+16,y:(ty+1)*TS+4,vx:0,vy:0,t:0,ph:Math.random()*6,rk:1,life:30});toast('앗! 돌 밑에서 '+BD[bk].n+'이(가) 나왔어요!')}}if(rk.hp<=0){rk.gone=true;const n=1+(Math.random()<.5?1:0);give('stone',n,tx*TS+16,ty*TS);if(Math.random()<.12)give('ore',1,tx*TS+16,ty*TS)}return}
@@ -1415,7 +1416,7 @@ function drawToolSwing(id,x,y,ph){
   g.save();g.translate(px,py);g.rotate(a+1.57);g.translate(0,10);drawTool('net',0,0,1-ph*0);g.restore()}
  else{const dx=P.fx*16,dy=P.fy*12-6,lift=Math.sin(Math.min(1,ph*1.8)*3.14)*(ph<.55?1:0)*-1;const ang=ph<.5?-.9+ph*1.2:-.3+(ph-.5)*3.2;
   g.save();g.translate(x+dx,y-4+dy-(ph<.5?ph*18:(1-ph)*18));g.rotate(ang*0+ (ph<.5?-.8:.35));drawTool('shovel',0,0,ph<.5?1:.4);g.restore()}}
-function cdUI(){const el=$('bb'),tn=$('tn');if(!el||!tn)return;const cd=netCD>0&&TOOLS[toolI].id==='net';if(cd!==cdUI.s){cdUI.s=cd;el.style.opacity=cd?.55:1;tn.textContent=cd?'쉬는 중':(TOOLS[toolI].id==='seed'?`꽃씨 ${S.seeds}`:TOOLS[toolI].n)}}
+function cdUI(){const el=$('bb'),tn=$('tn');if(!el||!tn)return;const cd=netCD>0&&TOOLS[toolI].id==='net';if(cd!==cdUI.s){cdUI.s=cd;el.style.opacity=cd?.55:1;if(cd)tn.textContent='쉬는 중';else tnSet()}}
 function drawShovelMark(){const tp=targetPt(),tx=Math.floor(tp[0]/TS),ty=Math.floor(tp[1]/TS);if(tx<0||ty<0||tx>=W||ty>=H)return;
  let col;if(rocks.some(r=>r.tx===tx&&r.ty===ty&&!r.gone))col='#ffb02e';else if(spots.some(s=>s.tx===tx&&s.ty===ty))col='#ffd23f';else if(holes.some(h=>h.tx===tx&&h.ty===ty))col='#6ec6ff';else if(freeTile(tx,ty))col='#7dff8a';else col='#ff6b6b';
  const cx=(tx+.5)*TS,cy=(ty+.55)*TS;bb(cx,cy,()=>{g.strokeStyle=col;g.lineWidth=3;g.setLineDash([6,4]);g.lineDashOffset=-T*14;g.strokeRect(cx-15,cy-14,30,28);g.setLineDash([]);g.fillStyle=col;g.globalAlpha=.22+.1*Math.sin(T*6);g.fillRect(cx-15,cy-14,30,28);g.globalAlpha=1;
