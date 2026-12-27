@@ -365,8 +365,8 @@ $('panel').addEventListener('pointerdown',e=>{if(e.target.id==='panel')closePane
 const invRows=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0);
 function bagPanel(){
  const ks=invRows();
- let h=`<div>가방 <b>${cnt()}</b> / ${S.cap} · 🌱 꽃씨 <b>${S.seeds}</b>개</div><div class="bar"><i style="width:${cnt()/S.cap*100}%"></i></div>`;
- h+=ks.length?`<div class="grid">${ks.map(k=>`<div class="cell"><span class="e">${iconHTML(k)}</span>${IT[k].n}<br>×${S.inv[k]}</div>`).join('')}</div>`:'<p>가방이 비어 있어요. 열매를 따고, 낚시하고, 곤충을 잡아보세요!</p>';
+ let h=`<div>가방 <b>${cnt()}</b> / ${S.cap} · 🌱 꽃씨 <b>${S.seeds}</b>개 · 💪 힘 <b>${S.pw||0}</b></div><div class="bar"><i style="width:${cnt()/S.cap*100}%"></i></div>`;
+ h+=ks.length?`<div class="grid">${ks.map(k=>`<div class="cell"><span class="e">${iconHTML(k)}</span>${IT[k].n}<br>×${S.inv[k]}${IT[k].k==='fruit'?`<br><button class="btn y" data-a="eat" data-v="${k}" style="margin-top:3px;padding:2px 10px">먹기</button>`:''}</div>`).join('')}</div>`:'<p>가방이 비어 있어요. 열매를 따고, 낚시하고, 곤충을 잡아보세요!</p>';
  if(S.kits.length)h+='<div style="margin-top:10px"><b>🏠 집 키트</b>'+S.kits.map(id=>{const v=VIL.find(q=>q.id===id);return `<div class="row"><span class="nm">🏠 ${v?v.n:id}의 집 키트</span><button class="btn y" data-a="kit" data-v="${id}">놓기</button></div>`}).join('')+'</div>';
  const fk=Object.keys(S.fu).filter(k=>S.fu[k]>0);if(fk.length)h+='<div style="margin-top:10px"><b>🪑 가구</b>'+fk.map(k=>`<div class="row"><span class="nm">${FUR[k].n} ×${S.fu[k]}</span><button class="btn y" data-a="fput" data-v="${k}">밖에 놓기</button></div>`).join('')+'<p><small>집 안에 놓으려면 내 집에서 A를 눌러요. 밖의 가구는 ✋손으로 A를 누르면 다시 가져와요.</small></p></div>';
  openPanel('🎒 가방',h,'bag');
@@ -438,6 +438,7 @@ const ACT={
  cl(){closePanel()}
 };
 $('pb').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v)});
+ACT.eat=function(k){if(!(S.inv[k]>0))return;S.inv[k]--;if(!S.inv[k])delete S.inv[k];S.pw=Math.min(9,(S.pw||0)+1);sfx.get();toast(IT[k].e+' 냠냠! 💪 힘이 솟아요 (삽으로 나무를 뽑을 수 있어요 ×'+S.pw+')');save();bagPanel()};
 
 /* ---------- 하루 ---------- */
 function spawnSpots(){spots=[];for(let i=0;i<36;i++){const p=rndFree();if(p)spots.push({tx:p[0],ty:p[1]})}}
@@ -478,6 +479,10 @@ function act(){
   if(fl>=0){if(S.flowers[fl].stage===2){if(give('flower',1,tx*TS+16,ty*TS+8))S.flowers.splice(fl,1)}else toast('아직 자라는 중이에요 🌱');return}
   toast('✋ 손으로는 나무를 흔들거나 꽃을 딸 수 있어요');return}
  if(id==='shovel'){P.swing=P.sm=.34;sfx.hit();
+  {const ti=trees.findIndex(t=>t.tx===tx&&t.ty===ty);if(ti>=0){const tr=trees[ti];
+   if(!(S.pw>0)){tr.shake=.4;toast('💪 힘이 없어요! 열매를 먹으면 나무를 뽑을 수 있어요');return}
+   S.pw--;trees.splice(ti,1);solid.delete(K(tx,ty));addDust(tx*TS+16,ty*TS+16,18,'#6a8a3a');addDust(tx*TS+16,ty*TS+10,10,'#8a5a30');sfx.get();
+   if(tr.fruit)give(tr.kind,1,tx*TS+16,ty*TS+8);give('acorn',1,tx*TS+16,ty*TS+8);toast('🌳 영차! 나무를 뽑았어요 (남은 힘 '+S.pw+')');save();return}}
   const rk=rocks.find(r=>r.tx===tx&&r.ty===ty&&!r.gone);
   if(rk){rk.hit=.25;rk.hp--;addDust(tx*TS+16,ty*TS+14,10,'#9a9a9a');if(Math.random()<.3){const rp=pool(BD,ROCKB,dayInfo().m,isNightT()),bk=wpick(rp);if(bk&&critters.length<40){critters.push({k:bk,x:tx*TS+16,y:(ty+1)*TS+4,vx:0,vy:0,t:0,ph:Math.random()*6,rk:1,life:30});toast('앗! 돌 밑에서 '+BD[bk].n+'이(가) 나왔어요!')}}if(rk.hp<=0){rk.gone=true;const n=1+(Math.random()<.5?1:0);give('stone',n,tx*TS+16,ty*TS);if(Math.random()<.12)give('ore',1,tx*TS+16,ty*TS)}return}
   const sp=spots.findIndex(s=>s.tx===tx&&s.ty===ty);
