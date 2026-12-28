@@ -1807,7 +1807,7 @@ function ghostFur3(){const [x,y]=plSpot(),ok=furOK(x,y),X=(x+.5)*TS;
 /* ---------- 3D 방 (건물 내부) ---------- */
 let RCm=null;const RCO={o:14,z:1.2,cy:.72,th:.8,h:105,back:90};
 function rcBegin(RW,RH,py){if(camDirty){setupCam();camDirty=false}
- RCm={px:P.x,py:P.y,F:F,CY:CY,R:CAM.R,th:CAM.th,h:CAM.h,back:CAM.back,SN:SNT,CS:CST};CAM.th=RCO.th;CAM.h=RCO.h;CAM.back=RCO.back;SNT=Math.sin(CAM.th);CST=Math.cos(CAM.th);P.x=RW/2;P.y=RH+RCO.o;CFX=P.x;CFY=P.y;YS=0;YC=1;CAM.R=1e9;F=F*Math.min(1.25,340/RW)*RCO.z*Math.min(1,Math.pow(192/RH,.85));CY=vh*RCO.cy+F*yc_(0,0)/zc_(0,0);
+ RCm={px:P.x,py:P.y,F:F,CY:CY,R:CAM.R,th:CAM.th,h:CAM.h,back:CAM.back,SN:SNT,CS:CST};CAM.th=RCO.th;CAM.h=RCO.h;CAM.back=RCO.back;SNT=Math.sin(CAM.th);CST=Math.cos(CAM.th);P.x=RW/2;P.y=py==null?RH+RCO.o:Math.max(206,Math.min(RH+RCO.o,py+40));CFX=P.x;CFY=P.y;YS=0;YC=1;CAM.R=1e9;F=F*Math.min(1.25,340/RW)*RCO.z;CY=vh*RCO.cy+F*yc_(0,0)/zc_(0,0);
  {const pa=proj(0,P.y,0),pb=proj(RW,P.y,0);if(pa&&pb){const w=pb.sx-pa.sx;if(w>vw*1.15){F*=vw*1.15/w;CY=vh*RCO.cy+F*yc_(0,0)/zc_(0,0)}}}
  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#2b2438';g.fillRect(0,0,vw,vh);begin3()}
 function rcEnd(){if(!RCm)return;P.x=RCm.px;P.y=RCm.py;F=RCm.F;CY=RCm.CY;CAM.R=RCm.R;CAM.th=RCm.th;CAM.h=RCm.h;CAM.back=RCm.back;SNT=RCm.SN;CST=RCm.CS;RCm=null;g.setTransform(dpr,0,0,dpr,0,0)}
