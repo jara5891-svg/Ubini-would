@@ -1245,7 +1245,7 @@ function scAct(){
 const CCX=500,CCY=300,CRR=190;
 function cityIn(x,y){const dx=x-CCX,dy=y-CCY,d=Math.hypot(dx,dy);return(d<172&&Math.hypot(dx,dy*1.2)>34)||(dy>150&&dy<250&&Math.abs(dx)<24)}
 const CSLOT=Array.from({length:20},(_,m)=>107.5+m*325/19),CSHI=[1,3,5,7,9,11,13,15,17];
-const CPOS=CSHI.map(m=>{const deg=CSLOT[m],a=deg*Math.PI/180,x=CCX+CRR*Math.cos(a),y=CCY+CRR*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);return{x,y,f,deg,w:56,D:34,dx:x+Math.cos(f)*14,dy:y+Math.sin(f)*14}});
+const CPOS=CSHI.map((m,k)=>{const deg=120+k*37.5,a=deg*Math.PI/180,x=CCX+CRR*Math.cos(a),y=CCY+CRR*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);return{x,y,f,deg,w:118,D:54,dx:x+Math.cos(f)*14,dy:y+Math.sin(f)*14}});
 const CSHOPS=[
  {n:'꽃집',e:'🌷',roof:'#ff8fb8',wall:'#fff2f7',k:'꽃지니',g:'어서 와요~ 꽃향기 좋죠? 🌷',it:[{e:'🌱',n:'꽃씨 5개',p:150,f:'seed'},{e:'🌸',n:'꽃 한 송이',p:90,f:'inv',k:'flower'}]},
  {n:'과일 가게',e:'🍎',roof:'#e8453c',wall:'#fff1e0',k:'과일왕 아저씨',g:'싱싱한 과일이 왔어요! 먹으면 힘이 불끈!',it:[{e:'🍎',n:'사과',p:80,f:'inv',k:'apple'},{e:'🍊',n:'오렌지',p:90,f:'inv',k:'orange'},{e:'🍑',n:'복숭아',p:100,f:'inv',k:'peach'}]},
@@ -1298,7 +1298,7 @@ function drawCity(){rcBegin(320,192);const px=SC.x,py=SC.y;P.x=px;P.y=py+36;CFX=
  const cs=20,cx0=Math.floor((px-230)/cs),cx1=Math.ceil((px+230)/cs),cy0=Math.floor((py-230)/cs),cy1=Math.ceil((py+120)/cs);
  for(let gx=cx0;gx<cx1;gx++)for(let gy=cy0;gy<cy1;gy++){const x=gx*cs,y=gy*cs,mx=x+cs/2-CCX,my=y+cs/2-CCY,d=Math.hypot(mx,my);let col=null;
   if(d<46)col='#8d8798';else if(d<54)col='#d8cfbf';else if(d<178){const ch=(gx+gy)&1;col=d<96&&d>=70?(ch?'#a79fb2':'#9a93a6'):ch?'#cfc5b4':'#c4b9a7'}
-  else if(d<200){const ang=(Math.atan2(my,mx)*180/Math.PI+360)%360;if(CPOS.some((c,i)=>Math.abs(((ang-c.deg+540)%360)-180)<9))col=((gx+gy)&1)?'#cfc5b4':'#c4b9a7'}
+  else if(d<200){const ang=(Math.atan2(my,mx)*180/Math.PI+360)%360;if(CPOS.some((c,i)=>Math.abs(((ang-c.deg+540)%360)-180)<19))col=((gx+gy)&1)?'#cfc5b4':'#c4b9a7'}
   if(!col&&my>150&&my<260&&Math.abs(mx)<26)col=((gx+gy)&1)?'#cfc5b4':'#c4b9a7';
   if(col)face([[x,y,.5],[x+cs,y,.5],[x+cs,y+cs,.5],[x,y+cs,.5]],col,[0,0,-20])}
  flush3();
@@ -1329,9 +1329,7 @@ const E=[],nr=(x,y)=>Math.abs(x-px)<340&&y>py-560&&y<py+150;
   else for(let r=0;r<Math.floor((H-14)/13);r++){const z=10+r*13;fq(-W2+4,W2-4,z,z+6,'#a9d4f0')}
   if(c.sd%3===0)cylF(c.x-nx*D/2,c.y-ny*D/2,1,.6,H+10,H+34,'#888',5);flush3()};
  const nrt=(x,y)=>Math.abs(x-px)<420&&y>py-620&&y<py+150;
- for(let m=0;m<20;m++){const deg=CSLOT[m],a=deg*Math.PI/180,x=CCX+CRR*Math.cos(a),y=CCY+CRR*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);
-  const si=CSHI.indexOf(m);if(si>=0){const c=CPOS[si];if(nr(c.x,c.y))E.push([c.y+Math.max(0,-Math.sin(c.f)*c.D)*.6-4,()=>bld(CSHOPS[si],c,si,false)])}
-  else if(nr(x,y)&&Math.sin(deg*Math.PI/180)<.9){const c={x,y,f,w:56,D:34,v:(m*5)%10},sh={wall:WC[m%8],roof:RC[(m*3)%8]};E.push([y+Math.max(0,-Math.sin(f)*34)*.6-4,()=>bld(sh,c,m,true)])}}
+ for(let si=0;si<CPOS.length;si++){const c=CPOS[si];if(nr(c.x,c.y))E.push([c.y+Math.max(0,-Math.sin(c.f)*c.D)*.6-4,()=>bld(CSHOPS[si],c,si,false)])}
  for(let m=0;m<26;m++){const deg=100+m*(325/25)*1,a=deg*Math.PI/180,rr=262,x=CCX+rr*Math.cos(a),y=CCY+rr*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);if(!nrt(x,y)||Math.sin(a)>.55)continue;const c={x,y,f,w:58,D:38,sd:m},H=74+(m*37)%48;E.push([y+Math.max(0,-Math.sin(f)*38)*.6-8,()=>tower(c,H,WC[(m+2)%8],RC[(m*5)%8],true)])}
  for(let m=0;m<30;m++){const deg=95+m*(335/29),a=deg*Math.PI/180,rr=345,x=CCX+rr*Math.cos(a),y=CCY+rr*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);if(!nrt(x,y)||Math.sin(a)>.55)continue;const c={x,y,f,w:70,D:44,sd:m+1},H=130+(m*53)%90;E.push([y+Math.max(0,-Math.sin(f)*44)*.6-12,()=>tower(c,H,['#c9d3e0','#d8cfc0','#b8c6d8','#e0d0d0'][m%4],['#6a7a92','#7a6a5a','#5a6a82','#8a5a5a'][m%4],false)])}
  for(let i=0;i<12;i++){const a=(i*30+15)*Math.PI/180,lx=CCX+160*Math.cos(a),ly=CCY+160*Math.sin(a);if(!nr(lx,ly))continue;E.push([ly,()=>{begin3();cylF(lx,ly,1.2,1.2,0,28,'#3f6a5e',6);cylF(lx,ly,2.6,2.6,28,34,'#3f6a5e',6);sphF(lx,ly,34,3.2,3.2,3.6,'#ffe9a0',0);flush3()}])}
