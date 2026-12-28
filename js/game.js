@@ -687,9 +687,9 @@ function drawRock(r){const x=(r.tx+.5)*TS+(r.hit>0?Math.sin(T*60)*2:0),y=(r.ty+1
 /* ---------- 집 안 ---------- */
 let RM=null;
 const NIGHTZ=()=>S.t>=1260||S.t<360;
-function rb(x,y){return x<14||x>242||y<80||y>190||(x>166&&y<120)}
+function rb(x,y){return x<14||x>242||y<80||y>254||(x>166&&y<120)}
 function enterRoom(v,b){trans(()=>enterRoom0(v,b))}
-function enterRoom0(v,b){RM={awake:false,wk:0,v,b,x:128,y:160,vx:NIGHTZ()?150:96,vy:NIGHTZ()?132:122,vtx:96,vty:122,vw:1,vfl:1,vmv:false,vux:0};P.fx=0;P.fy=-1;P.moving=false;try{beep(420,.06,'triangle',.04)}catch(e){}}
+function enterRoom0(v,b){RM={awake:false,wk:0,v,b,x:128,y:226,vx:NIGHTZ()?150:96,vy:NIGHTZ()?132:122,vtx:96,vty:122,vw:1,vfl:1,vmv:false,vux:0};P.fx=0;P.fy=-1;P.moving=false;try{beep(420,.06,'triangle',.04)}catch(e){}}
 function exitRoom(){trans(exitRoom0)}
 function exitRoom0(){if(!RM)return;const b=RM.b;RM=null;P.x=(b.dx+.5)*TS;P.y=(b.dy+.5)*TS+14;P.fx=0;P.fy=1;P.moving=false;toast('🚪 밖으로 나왔어요')}
 function roomUpdate(dt){const R=RM,v=R.v,busy=dlgOpen||panelOpen;
@@ -703,14 +703,14 @@ function roomUpdate(dt){const R=RM,v=R.v,busy=dlgOpen||panelOpen;
  R.vmv=false;
  if(R.wk>0)R.wk-=dt;
  if((!NIGHTZ()||R.awake)&&!(busy&&Math.hypot(R.x-R.vx,R.y-R.vy)<80)){
-  R.vw-=dt;if(R.vw<=0){for(let k=0;k<8;k++){const tx=20+Math.random()*216,ty=84+Math.random()*100;if(!rb(tx,ty)){R.vtx=tx;R.vty=ty;break}}R.vw=2+Math.random()*4}
+  R.vw-=dt;if(R.vw<=0){for(let k=0;k<8;k++){const tx=20+Math.random()*216,ty=84+Math.random()*164;if(!rb(tx,ty)){R.vtx=tx;R.vty=ty;break}}R.vw=2+Math.random()*4}
   const dx=R.vtx-R.vx,dy=R.vty-R.vy,d=Math.hypot(dx,dy);
   if(d>2){const s=24*dt,nx=R.vx+dx/d*s,ny=R.vy+dy/d*s;if(!rb(nx,ny)&&Math.hypot(R.x-nx,R.y-ny)>16){R.vx=nx;R.vy=ny;R.vmv=true;R.vux=dx/d;if(Math.abs(dx)>1)R.vfl=dx>0?1:-1}else{R.vtx=R.vx;R.vty=R.vy;R.vw=.3}}
  }
- if(R.y>=188&&Math.abs(R.x-128)<20&&!busy)exitRoom();
+ if(R.y>=252&&Math.abs(R.x-128)<20&&!busy)exitRoom();
 }
 function roomAct(){const R=RM,v=R.v;
- if(R.y>164&&Math.abs(R.x-128)<34){exitRoom();return}
+ if(R.y>228&&Math.abs(R.x-128)<34){exitRoom();return}
  if(Math.hypot(R.x-R.vx,R.y-R.vy)<54){if(NIGHTZ()&&!R.awake){R.awake=true;R.wk=1.2;say(v.n,(TALK[v.id]&&TALK[v.id].wk)||['쿠우... 쿨... 으음?','깜짝이야! 방금까지 자고 있었는데...','하아암~ 이제 깼어. 무슨 일이야?'],()=>talk(v));return}talk(v);return}
  toast('주민에게 다가가서 A를 눌러보세요');
 }
@@ -776,7 +776,7 @@ Object.assign(ACT,{
 function applyFur(){S.fo.forEach(f=>{if(f.k!=='rug')solid.add(K(f.tx,f.ty))})}
 function placeHome(x,y){const b=BLD.find(q=>q.k==='home');for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++){if(map[b.y+j]&&map[b.y+j][b.x+i]===4)map[b.y+j][b.x+i]=0;solid.delete(K(b.x+i,b.y+j))}
  b.x=x;b.y=y;b.dx=x+1;b.dy=y+3;for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++){map[y+j][x+i]=4;solid.add(K(x+i,y+j))}}
-const HCAP=[6,10,16],HDIM=[[256,192],[320,192],[320,240]];
+const HCAP=[6,10,16],HDIM=[[256,256],[320,256],[320,304]];
 function officePanel(){
  const hc=S.hl<3?[3000,8000][S.hl-1]:0,sc=S.sl<3?[2500,6000][S.sl-1]:0;
  let h=`<div>내 벨: <b>${S.money.toLocaleString('ko-KR')}</b> · 주민 ${S.res.length}/${MAXP}명</div><h4>🏠 내 집 증축 (${S.hl}단계)</h4>`;
@@ -897,14 +897,14 @@ Object.assign(ACT,{ph(v){phonePanel(v)},phb(v){initAudio();S.bgm=+v;bgmT=0;save(
  spd(id){if(!S.hd[id]||S.money<1000)return;S.money-=1000;S.hd[id]-=5*60000;money();sfx.coin();if(consLeft(id)<=0){finishHouse(id);toast('🏠 집이 완성됐어요!')}save();if(panelKind==='office')officePanel();else phonePanel('cons')}});
 /* 사무소 내부 */
 let OFC=null;
-function ob(x,y){return x<12||x>244||y<82||y>190||(y<124&&x>84&&x<196)||(y<112&&x>214)||Math.hypot(x-20,(y-96)*1.3)<12}
-function enterOffice(b){trans(()=>{OFC={b,x:128,y:172,hop:0};P.fx=0;P.fy=-1;P.moving=false;try{beep(480,.07,'triangle',.04)}catch(e){}})}
+function ob(x,y){return x<12||x>244||y<82||y>254||(y<124&&x>84&&x<196)||(y<112&&x>214)||Math.hypot(x-20,(y-96)*1.3)<12}
+function enterOffice(b){trans(()=>{OFC={b,x:128,y:236,hop:0};P.fx=0;P.fy=-1;P.moving=false;try{beep(480,.07,'triangle',.04)}catch(e){}})}
 function exitOffice(){trans(()=>{if(!OFC)return;const b=OFC.b;OFC=null;P.x=(b.dx+.5)*TS;P.y=(b.dy+.5)*TS+14;P.fx=0;P.fy=1;P.moving=false;save();toast('🚪 사무소에서 나왔어요')})}
-function officeUpdate(dt){const R=OFC,busy=moveIn2(R,dt,ob);if(R.hop>0)R.hop-=dt;if(R.y>=188&&Math.abs(R.x-128)<20&&!busy)exitOffice()}
+function officeUpdate(dt){const R=OFC,busy=moveIn2(R,dt,ob);if(R.hop>0)R.hop-=dt;if(R.y>=252&&Math.abs(R.x-128)<20&&!busy)exitOffice()}
 function staffNear(){return Math.hypot(OFC.x-140,OFC.y-134)<46}
 function officeAct(){const R=OFC;
  if(staffNear()){R.hop=.5;say('직원 뚜비',['어서 오세요! 마을 사무소예요.','집 증축, 상점 업그레이드, 이사, 공사 시간 단축을 도와드려요.'],officePanel);return}
- if(R.y>164&&Math.abs(R.x-128)<34){exitOffice();return}
+ if(R.y>228&&Math.abs(R.x-128)<34){exitOffice();return}
  toast('카운터 앞의 직원에게 A를 눌러 보세요')}
 function drawStaff(x,y,hop,cb,cs){cb=cb||'#b68a5a';cs=cs||'#e6cfa8';const b=Math.sin(T*2)*.8,h=hop>0?Math.abs(Math.sin((.5-Math.min(.5,hop))*12))*8:0;y-=h;
  ell(x,y+h,11,4,'rgba(0,0,0,.2)');ell(x,y-13-b,12,13,cb);ell(x,y-8-b,8,7,cs);
@@ -1006,16 +1006,16 @@ const EXL=[];for(let i=0;i<4;i++)EXL.push({t:'bug',c:i,x:24+i*30,y:48,ix:24+i*30
 const MUTOT=BUGL.length+FISHL.length+3,MILE={10:50,30:100,60:150};MILE[MUTOT]=300;
 const caseItems=(t,c)=>(t==='bug'?BUGL:FISHL).filter((k,i)=>i%4===c&&S.mu[k]);
 let MU=null;
-function mb(x,y){return x<12||x>308||y<84||y>198||(x>238&&y>120&&y<164)||EXL.some(e=>e.t==='dig'&&Math.hypot(x-e.x,(y-e.y+2)*1.3)<12)}
-function enterMuseum(b){trans(()=>{MU={b,x:160,y:182,hop:0,near:-1};P.fx=0;P.fy=-1;P.moving=false;try{beep(500,.07,'triangle',.04)}catch(e){}})}
+function mb(x,y){return x<12||x>308||y<84||y>262||(x>238&&y>120&&y<164)||EXL.some(e=>e.t==='dig'&&Math.hypot(x-e.x,(y-e.y+2)*1.3)<12)}
+function enterMuseum(b){trans(()=>{MU={b,x:160,y:246,hop:0,near:-1};P.fx=0;P.fy=-1;P.moving=false;try{beep(500,.07,'triangle',.04)}catch(e){}})}
 function exitMuseum(){trans(()=>{if(!MU)return;const b=MU.b;MU=null;P.x=(b.dx+.5)*TS;P.y=(b.dy+.5)*TS+14;P.fx=0;P.fy=1;P.moving=false;save();toast('🚪 박물관에서 나왔어요')})}
-function museumUpdate(dt){const R=MU,busy=moveIn2(R,dt,mb);if(R.hop>0)R.hop-=dt;R.near=-1;let bd=26;EXL.forEach((e,i)=>{const d=Math.hypot(R.x-e.ix,R.y-e.iy);if(d<bd){bd=d;R.near=i}});if(R.y>=196&&Math.abs(R.x-160)<20&&!busy)exitMuseum()}
+function museumUpdate(dt){const R=MU,busy=moveIn2(R,dt,mb);if(R.hop>0)R.hop-=dt;R.near=-1;let bd=26;EXL.forEach((e,i)=>{const d=Math.hypot(R.x-e.ix,R.y-e.iy);if(d<bd){bd=d;R.near=i}});if(R.y>=260&&Math.abs(R.x-160)<20&&!busy)exitMuseum()}
 function profNear(){return MU.x>206&&MU.y<186&&Math.hypot(MU.x-276,MU.y-176)<52}
 function mcount(){return Object.keys(S.mu).length}
 function museumAct(){const R=MU;
  if(R.near>=0){const e=EXL[R.near];if(e.t==='dig')toast(S.mu[e.k]?IT[e.k].n+' · 기증 완료':'아직 비어 있어요. 이걸 기증해 보세요!');else exPanel(e.t);return}
  if(profNear()){R.hop=.5;say('부엉 박사',['호오~ 어서 오게! 우비니 박물관이야.','곤충, 물고기, 화석, 보석을 기증해 주면 전시해 주지.','기증하면 포인트도 준다네!'],donPanel);return}
- if(R.y>182&&Math.abs(R.x-160)<34){exitMuseum();return}
+ if(R.y>246&&Math.abs(R.x-160)<34){exitMuseum();return}
  toast('전시품이나 박사님 앞에서 A를 눌러 보세요')}
 function exPanel(t){const L=t==='bug'?BUGL:FISHL,D=t==='bug'?BD:FSD,c=L.filter(k=>S.mu[k]).length;
  let h=`<p>${t==='bug'?'곤충 전시장':'수족관'} 기증 ${c}/${L.length}<br><small>종류마다 나타나는 시기와 시간이 달라요.</small></p><div class="grid">`+L.map(k=>S.mu[k]?`<div class="cell"><span class="e">${iconHTML(k)}</span>${D[k].n}<br><small>${mTxt(D[k])}</small></div>`:`<div class="cell no"><span class="e">❔</span>???<br><small>${mTxt(D[k])}</small></div>`).join('')+'</div><div class="row"><button class="btn g" data-a="cl">닫기</button></div>';
@@ -1051,17 +1051,17 @@ function drawMuseumScene(){const R=MU,b=R.b;roomScale(320,200);
 /* ---------- 옷 가게 ---------- */
 let CS=null;
 const CSM=[['scarf',52],['cape',118],['stripe',202],['overall',268]].map(([k,x])=>({k,x,y:124}));
-function cbk(x,y){return x<12||x>308||y<92||y>198||(x>232&&y>150&&y<184)||CSM.some(e=>Math.hypot(x-e.x,(y-e.y)*1.3)<14)}
-function enterClothes(b){trans(()=>{CS={b,x:160,y:182,hop:0,near:-1,mir:false};P.fx=0;P.fy=-1;P.moving=false;try{beep(540,.07,'triangle',.04)}catch(e){}})}
+function cbk(x,y){return x<12||x>308||y<92||y>262||(x>232&&y>150&&y<184)||CSM.some(e=>Math.hypot(x-e.x,(y-e.y)*1.3)<14)}
+function enterClothes(b){trans(()=>{CS={b,x:160,y:246,hop:0,near:-1,mir:false};P.fx=0;P.fy=-1;P.moving=false;try{beep(540,.07,'triangle',.04)}catch(e){}})}
 function exitClothes(){trans(()=>{if(!CS)return;const b=CS.b;CS=null;P.x=(b.dx+.5)*TS;P.y=(b.dy+.5)*TS+14;P.fx=0;P.fy=1;P.moving=false;save();toast('🚪 옷 가게에서 나왔어요')})}
 function clerkNearC(){return CS.x>206&&CS.y<190&&Math.hypot(CS.x-276,CS.y-188)<48}
-function clothesUpdate(dt){const R=CS,busy=moveIn2(R,dt,cbk);if(R.hop>0)R.hop-=dt;R.near=-1;R.mir=false;let bd=30;CSM.forEach((e,i)=>{const d=Math.hypot(R.x-e.x,R.y-(e.y+16));if(d<bd){bd=d;R.near=i}});if(R.near<0&&R.y<108&&Math.abs(R.x-160)<34)R.mir=true;if(R.y>=196&&Math.abs(R.x-160)<20&&!busy)exitClothes()}
+function clothesUpdate(dt){const R=CS,busy=moveIn2(R,dt,cbk);if(R.hop>0)R.hop-=dt;R.near=-1;R.mir=false;let bd=30;CSM.forEach((e,i)=>{const d=Math.hypot(R.x-e.x,R.y-(e.y+16));if(d<bd){bd=d;R.near=i}});if(R.near<0&&R.y<108&&Math.abs(R.x-160)<34)R.mir=true;if(R.y>=260&&Math.abs(R.x-160)<20&&!busy)exitClothes()}
 function oneOut(id){const o=OUTS[id],own=S.ol.includes(id);openPanel('👕 '+o.n,`<p>내 벨: <b>${S.money.toLocaleString('ko-KR')}</b></p><div class="row"><span class="nm">${o.n}<br><small>${own?(S.ou===id?'입는 중':'가지고 있음'):o.p+'벨'}</small></span>${own?`<button class="btn g" data-a="wo" data-v="${id}">${S.ou===id?'벗기':'입기'}</button>`:`<button class="btn" data-a="ob" data-v="${id}" ${S.money<o.p?'disabled':''}>사기</button>`}</div><div class="row"><button class="btn g" data-a="cl">닫기</button></div>`,'rack')}
 function clothesAct(){const R=CS;
  if(R.near>=0){oneOut(CSM[R.near].k);return}
  if(R.mir){phonePanel('cz');return}
  if(clerkNearC()){R.hop=.5;say('점원 모모',['어서 오세요! 우비니 옷 가게예요.','마네킹 옷이 마음에 들면 말해 줘요. 전부 보여 줄 수도 있어요.','거울 앞에서는 꾸미기도 할 수 있어요!'],rackPanel);return}
- if(R.y>182&&Math.abs(R.x-160)<34){exitClothes();return}
+ if(R.y>246&&Math.abs(R.x-160)<34){exitClothes();return}
  toast('마네킹, 거울, 점원 앞에서 A를 눌러 보세요')}
 function drawMannequin(id,x,y){const sv=[S.ou,S.hat,S.cu,P.fx,P.fy,P.moving,P.swing];S.ou=id;S.hat='';S.cu={bc:'#e8dccb',ck:'#e8dccb',ey:2,mo:3,sp:3};P.fx=0;P.fy=1;P.moving=false;P.swing=0;drawUbini(x,y);[S.ou,S.hat,S.cu,P.fx,P.fy,P.moving,P.swing]=sv}
 function drawClothesScene(){const R=CS,b=R.b;roomScale(320,200);
@@ -1092,19 +1092,19 @@ const SHW=[256,320,384];
 function shw(){return SHW[S.sl-1]}
 function mkSI(){SI.length=6;const n=S.sl*2+2,cols=S.sl+1;for(let i=0;i<n;i++){const k=FORD[i],c=i%cols,r=(i/cols)|0,x=104+40*c,y=122+30*r;SI.push({k,f:true,x,y:y,ix:x,iy:y+16,n:FUR[k].n,d:FUR[k].d})}}
 function siPrice(it){if(it.k==='rack')return 0;if(it.k==='vend')return 100;if(it.f)return FUR[it.k].p;if(it.k==='bag'){const up=S.cap<45?[45,1200]:S.cap<60?[60,3000]:null;return up?up[1]:0}return it.k==='seed'?150:HATS[it.k].p}
-function sb(x,y){const RW=shw();return x<12||x>RW-12||y<82||y>190||(x>RW-92&&y<124)||Math.hypot(x-60,(y-140)*1.4)<24||Math.hypot(x-26,(y-122)*1.3)<14||SI.some(it=>it.f&&Math.hypot(x-it.x,(y-it.y+4)*1.3)<11)}
-function enterShop(b){trans(()=>{mkSI();SHP={b,x:128,y:172,g:3,hop:0,cx:shw()-48,cf:1,msg:'어서 오세요!',mt:3,near:-1};P.fx=0;P.fy=-1;P.moving=false;try{beep(520,.07,'triangle',.04)}catch(e){}})}
+function sb(x,y){const RW=shw();return x<12||x>RW-12||y<82||y>254||(x>RW-92&&y<124)||Math.hypot(x-60,(y-140)*1.4)<24||Math.hypot(x-26,(y-122)*1.3)<14||SI.some(it=>it.f&&Math.hypot(x-it.x,(y-it.y+4)*1.3)<11)}
+function enterShop(b){trans(()=>{mkSI();SHP={b,x:128,y:236,g:3,hop:0,cx:shw()-48,cf:1,msg:'어서 오세요!',mt:3,near:-1};P.fx=0;P.fy=-1;P.moving=false;try{beep(520,.07,'triangle',.04)}catch(e){}})}
 function exitShop(){trans(()=>{if(!SHP)return;const b=SHP.b;SHP=null;P.x=(b.dx+.5)*TS;P.y=(b.dy+.5)*TS+14;P.fx=0;P.fy=1;P.moving=false;save();toast('🚪 상점에서 나왔어요')})}
 function shopUpdate(dt){const R=SHP,busy=moveIn2(R,dt,sb);
  R.near=-1;let bd=26;SI.forEach((it,i)=>{const d=Math.hypot(R.x-it.ix,R.y-it.iy);if(d<bd){bd=d;R.near=i}});
  R.cx=shw()-48+Math.sin(T*.6)*14;R.cf=Math.cos(T*.6)>0?1:-1;
  if(R.hop>0)R.hop-=dt;if(R.mt>0)R.mt-=dt;if(R.g>0)R.g-=dt;
- if(R.y>=188&&Math.abs(R.x-128)<20&&!busy)exitShop()}
+ if(R.y>=252&&Math.abs(R.x-128)<20&&!busy)exitShop()}
 function clerkNear(){const R=SHP;return R.x>shw()-106&&R.y<156&&Math.hypot(R.x-R.cx,R.y-132)<46}
 function shopAct(){const R=SHP;
  if(R.near>=0){buyPanel(R.near);return}
  if(clerkNear()){R.hop=.5;say('점원 쭈니',[['어서 오세요! 우비니 상점이에요~','오늘도 신선한 물건이 가득해요!','가게 안 진열대에서 마음에 드는 걸 골라 보세요.','가구도 팔아요! 사서 집이나 마당에 놓아 보세요.'][Math.floor(Math.random()*4)],'무엇을 도와드릴까요?'],()=>shopPanel());return}
- if(R.y>164&&Math.abs(R.x-128)<34){exitShop();return}
+ if(R.y>228&&Math.abs(R.x-128)<34){exitShop();return}
  toast('진열대나 점원 앞에서 A를 눌러 보세요')}
 function buyPanel(i){const it=SI[i],k=it.k,p=siPrice(it);if(k==='rack'){rackPanel();return}let h='',own=false;
  h+=`<div class="row"><span class="nm"><b>${it.n}</b><br><small>${it.d}</small></span></div>`;
@@ -1806,8 +1806,8 @@ function ghostFur3(){const [x,y]=plSpot(),ok=furOK(x,y),X=(x+.5)*TS;
  bb(X,(y+1)*TS-4,()=>{g.font='bold 11px Jua,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.45)';g.fillStyle='#fff';const t=ok?'A: 여기에 놓기':'여기엔 못 놓아요';g.strokeText(t,X,y*TS-26);g.fillText(t,X,y*TS-26)})}
 /* ---------- 3D 방 (건물 내부) ---------- */
 let RCm=null;const RCO={o:14,z:1.2,cy:.72,th:.8,h:105,back:90};
-function rcBegin(RW,RH){if(camDirty){setupCam();camDirty=false}
- RCm={px:P.x,py:P.y,F:F,CY:CY,R:CAM.R,th:CAM.th,h:CAM.h,back:CAM.back,SN:SNT,CS:CST};CAM.th=RCO.th;CAM.h=RCO.h;CAM.back=RCO.back;SNT=Math.sin(CAM.th);CST=Math.cos(CAM.th);P.x=RW/2;P.y=RH+RCO.o;CFX=P.x;CFY=P.y;YS=0;YC=1;CAM.R=1e9;F=F*Math.min(1.25,340/RW)*RCO.z;CY=vh*RCO.cy+F*yc_(0,0)/zc_(0,0);
+function rcBegin(RW,RH,py){if(camDirty){setupCam();camDirty=false}
+ RCm={px:P.x,py:P.y,F:F,CY:CY,R:CAM.R,th:CAM.th,h:CAM.h,back:CAM.back,SN:SNT,CS:CST};CAM.th=RCO.th;CAM.h=RCO.h;CAM.back=RCO.back;SNT=Math.sin(CAM.th);CST=Math.cos(CAM.th);P.x=RW/2;P.y=py==null?RH+RCO.o:Math.max(206,Math.min(RH+RCO.o,py+36));CFX=P.x;CFY=P.y;YS=0;YC=1;CAM.R=1e9;F=F*Math.min(1.25,340/RW)*RCO.z;CY=vh*RCO.cy+F*yc_(0,0)/zc_(0,0);
  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#2b2438';g.fillRect(0,0,vw,vh);begin3()}
 function rcEnd(){if(!RCm)return;P.x=RCm.px;P.y=RCm.py;F=RCm.F;CY=RCm.CY;CAM.R=RCm.R;CAM.th=RCm.th;CAM.h=RCm.h;CAM.back=RCm.back;SNT=RCm.SN;CST=RCm.CS;RCm=null;g.setTransform(dpr,0,0,dpr,0,0)}
 function facePlane(X,Y,H,fn){const p=proj(X,Y,H),q=proj(X+20,Y,H),u=proj(X,Y,H-20);if(!p||!q||!u)return;
@@ -1835,7 +1835,7 @@ function drawEnts(E){E.sort((a,c)=>a[0]-c[0]);for(const e of E)e[1]();g.setTrans
 function doorMat(RW,RH,cx){boxF(cx-15,cx+15,RH-9,RH,0,1.2,'#8b5a2b',{late:true});textF('▼ 문',cx,RH-4.5,'bold 7px Jua,sans-serif','#fff')}
 function counter3(x0,x1,y0,y1,h,top,body){boxF(x0,x1,y0,y1,0,h,body||'#8b5a2b',{top:top||'#c98f4f'});boxF(x0-3,x1+3,y0-2,y1+3,h,h+3,top||'#c98f4f',{late:true})}
 /* 방문한 주민 집 */
-function drawRoomScene3(){const R=RM,b=R.b,v=R.v,n=NIGHTZ(),RW=256,RH=192;rcBegin(RW,RH);
+function drawRoomScene3(){const R=RM,b=R.b,v=R.v,n=NIGHTZ(),RW=256,RH=256;rcBegin(RW,RH,R.y);
  roomShell(RW,RH,66,66,b.wall,'#d9a66b','#cf9b60',18,true);
  facePlane(0,66,66,()=>{g.fillStyle=b.wall;g.fillRect(0,0,256,66);g.fillStyle='rgba(0,0,0,.06)';for(let x=0;x<256;x+=22)g.fillRect(x,0,10,66);g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,62,256,5);
   g.fillStyle=n?'#1d2a5a':'#bfe6ff';g.fillRect(22,10,40,36);if(n){g.fillStyle='#fff6b0';g.beginPath();g.arc(46,24,6,0,6.3);g.fill();g.fillStyle='#1d2a5a';g.beginPath();g.arc(49,22,5.5,0,6.3);g.fill();g.fillStyle='#fff';g.fillRect(30,32,2,2);g.fillRect(54,36,2,2)}else{g.fillStyle='#fff';g.beginPath();g.arc(34,22,6,0,6.3);g.arc(42,22,7,0,6.3);g.fill()}
@@ -1851,7 +1851,7 @@ function drawRoomScene3(){const R=RM,b=R.b,v=R.v,n=NIGHTZ(),RW=256,RH=192;rcBegi
  if(n&&!R.awake)bb(R.vx,R.vy,()=>{g.font='bold 12px Jua,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(60,60,120,.6)';g.lineWidth=2;for(let i=0;i<3;i++){const k=(T*1.1+i*.33)%1;g.globalAlpha=1-k;g.strokeText('z',R.vx+12+i*6+k*6,R.vy-46-k*16);g.fillText('z',R.vx+12+i*6+k*6,R.vy-46-k*16)}g.globalAlpha=1});
  rcEnd();g.fillStyle=n?'rgba(20,20,60,.28)':'rgba(255,240,200,.06)';g.fillRect(0,0,vw,vh)}
 /* 내 집 */
-function drawHomeScene3(){const R=HM,b=R.b,[w,h]=hdim(),n=NIGHTZ();rcBegin(w,h);
+function drawHomeScene3(){const R=HM,b=R.b,[w,h]=hdim(),n=NIGHTZ();rcBegin(w,h,R.y);
  roomShell(w,h,66,66,b.wall,'#d9a66b','#cf9b60',18,true);
  facePlane(0,66,66,()=>{g.fillStyle=b.wall;g.fillRect(0,0,w,66);g.fillStyle='rgba(0,0,0,.06)';for(let x=0;x<w;x+=22)g.fillRect(x,0,10,66);g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,62,w,5);
   [22,...(S.hl>=2?[w-62]:[])].forEach(wx=>{g.fillStyle=n?'#1d2a5a':'#bfe6ff';g.fillRect(wx,10,40,36);if(!n){g.fillStyle='#fff';g.beginPath();g.arc(wx+12,22,6,0,6.3);g.arc(wx+20,22,7,0,6.3);g.fill()}else{g.fillStyle='#fff';g.fillRect(wx+8,30,2,2);g.fillRect(wx+30,18,2,2)}g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(wx,10,40,36);g.beginPath();g.moveTo(wx+20,10);g.lineTo(wx+20,46);g.moveTo(wx,28);g.lineTo(wx+40,28);g.stroke()});
@@ -1864,7 +1864,7 @@ function drawHomeScene3(){const R=HM,b=R.b,[w,h]=hdim(),n=NIGHTZ();rcBegin(w,h);
  rcEnd();hudChip(`가구 ${S.fh.length}/${HCAP[S.hl-1]}`,vw-96,vh*.14);
  if(n){g.fillStyle='rgba(20,20,60,.2)';g.fillRect(0,0,vw,vh)}}
 /* 사무소 */
-function drawOfficeScene3(){const R=OFC,b=R.b,RW=256,RH=192;rcBegin(RW,RH);
+function drawOfficeScene3(){const R=OFC,b=R.b,RW=256,RH=256;rcBegin(RW,RH,R.y);
  roomShell(RW,RH,66,66,b.wall,'#d9c9a8','#d0bf9c',18,true);
  facePlane(0,66,66,()=>{g.fillStyle=b.wall;g.fillRect(0,0,256,66);g.fillStyle='rgba(0,0,0,.05)';for(let x=0;x<256;x+=22)g.fillRect(x,0,10,66);g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,62,256,5);
   g.fillStyle=b.roof;g.beginPath();g.roundRect(78,12,100,18,5);g.fill();g.fillStyle='#fff';g.font='bold 11px Jua,sans-serif';g.textAlign='center';g.fillText('마을 사무소',128,25);
@@ -1880,7 +1880,7 @@ function drawOfficeScene3(){const R=OFC,b=R.b,RW=256,RH=192;rcBegin(RW,RH);
  if(staffNear()&&!dlgOpen&&!panelOpen)tip3('A: 직원과 대화',140,104,40);
  rcEnd()}
 /* 박물관 */
-function drawMuseumScene3(){const R=MU,b=R.b,RW=320,RH=200;rcBegin(RW,RH);
+function drawMuseumScene3(){const R=MU,b=R.b,RW=320,RH=264;rcBegin(RW,RH,R.y);
  roomShell(RW,RH,70,70,b.wall,'#e9e2d4','#ddd5c4',20,false);
  facePlane(0,70,70,()=>{g.fillStyle=b.wall;g.fillRect(0,0,320,70);g.fillStyle='rgba(0,0,0,.05)';for(let x=0;x<320;x+=22)g.fillRect(x,0,10,70);g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,66,320,5);
   g.fillStyle=b.roof;g.beginPath();g.roundRect(110,6,100,16,5);g.fill();g.fillStyle='#fff';g.font='bold 10px Jua,sans-serif';g.textAlign='center';g.fillText('우비니 박물관',160,18);g.fillStyle='#5b6b8a';g.font='bold 8px Jua,sans-serif';g.fillText('곤충관',69,28);g.fillText('수족관',218,28)});
@@ -1905,7 +1905,7 @@ function drawMuseumScene3(){const R=MU,b=R.b,RW=320,RH=200;rcBegin(RW,RH);
  if(!dlgOpen&&!panelOpen){if(R.near>=0){const e=EXL[R.near],t=e.t==='dig'?(S.mu[e.k]?IT[e.k].n:'???'):(e.t==='bug'?'곤충':'물고기')+' 전시 · A: 목록';tip3(t,e.ix,e.t==='dig'?e.y:80,e.t==='dig'?26:20)}else if(profNear())tip3('A: 박사님과 대화',276,136,40)}
  rcEnd();hudChip('기증 '+mcount()+'/'+MUTOT,10,vh*.14)}
 /* 옷 가게 */
-function drawClothesScene3(){const R=CS,b=R.b,RW=320,RH=200;rcBegin(RW,RH);
+function drawClothesScene3(){const R=CS,b=R.b,RW=320,RH=264;rcBegin(RW,RH,R.y);
  roomShell(RW,RH,73,72,b.wall,'#e8c9a0','#dfbd92',24,true);
  facePlane(0,73,72,()=>{g.fillStyle=b.wall;g.fillRect(0,0,320,72);g.fillStyle='rgba(255,143,184,.16)';for(let x=0;x<320;x+=20)g.fillRect(x,0,10,72);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,68,320,5);
   g.fillStyle=b.roof;g.beginPath();g.roundRect(100,5,120,16,5);g.fill();g.fillStyle='#fff';g.font='bold 10px Jua,sans-serif';g.textAlign='center';g.fillText('우비니 옷 가게',160,17);
@@ -1923,7 +1923,7 @@ function drawClothesScene3(){const R=CS,b=R.b,RW=320,RH=200;rcBegin(RW,RH);
  if(!dlgOpen&&!panelOpen){if(R.near>=0){const e=CSM[R.near];tip3(OUTS[e.k].n+' · A: 보기',e.x,e.y,56)}else if(R.mir)tip3('거울 · A: 꾸미기',160,80,40);else if(clerkNearC())tip3('A: 점원과 대화',278,146,36)}
  rcEnd()}
 /* 상점 */
-function drawShopScene3(){const R=SHP,b=R.b,RW=shw(),RH=192;rcBegin(RW,RH);
+function drawShopScene3(){const R=SHP,b=R.b,RW=shw(),RH=256;rcBegin(RW,RH,R.y);
  roomShell(RW,RH,66,66,'#ffe9d6','#f4dcc0','#e9c9a4',18,false);
  facePlane(0,66,66,()=>{g.fillStyle='#ffe9d6';g.fillRect(0,0,RW,66);g.fillStyle='rgba(0,0,0,.05)';for(let x=0;x<RW;x+=22)g.fillRect(x,0,10,66);g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,62,RW,5);
   for(let x=0;x<RW;x+=16){g.fillStyle=(x/16)%2?'#fff':b.roof;g.fillRect(x,0,16,11);g.beginPath();g.arc(x+8,11,8,0,Math.PI);g.fill()}
