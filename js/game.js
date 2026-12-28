@@ -1807,7 +1807,8 @@ function ghostFur3(){const [x,y]=plSpot(),ok=furOK(x,y),X=(x+.5)*TS;
 /* ---------- 3D 방 (건물 내부) ---------- */
 let RCm=null;const RCO={o:14,z:1.2,cy:.72,th:.8,h:105,back:90};
 function rcBegin(RW,RH,py){if(camDirty){setupCam();camDirty=false}
- RCm={px:P.x,py:P.y,F:F,CY:CY,R:CAM.R,th:CAM.th,h:CAM.h,back:CAM.back,SN:SNT,CS:CST};CAM.th=RCO.th;CAM.h=RCO.h;CAM.back=RCO.back;SNT=Math.sin(CAM.th);CST=Math.cos(CAM.th);P.x=RW/2;P.y=py==null?RH+RCO.o:Math.max(206,Math.min(RH+RCO.o,py+36));CFX=P.x;CFY=P.y;YS=0;YC=1;CAM.R=1e9;F=F*Math.min(1.25,340/RW)*RCO.z;CY=vh*RCO.cy+F*yc_(0,0)/zc_(0,0);
+ RCm={px:P.x,py:P.y,F:F,CY:CY,R:CAM.R,th:CAM.th,h:CAM.h,back:CAM.back,SN:SNT,CS:CST};CAM.th=RCO.th;CAM.h=RCO.h;CAM.back=RCO.back;SNT=Math.sin(CAM.th);CST=Math.cos(CAM.th);P.x=RW/2;P.y=py==null?RH+RCO.o:Math.max(150,Math.min(RH+RCO.o,py+36));CFX=P.x;CFY=P.y;YS=0;YC=1;CAM.R=1e9;F=F*Math.min(1.25,340/RW)*RCO.z;CY=vh*RCO.cy+F*yc_(0,0)/zc_(0,0);
+ {const pa=proj(0,P.y,0),pb=proj(RW,P.y,0);if(pa&&pb){const w=pb.sx-pa.sx;if(w>vw*1.15){F*=vw*1.15/w;CY=vh*RCO.cy+F*yc_(0,0)/zc_(0,0)}}}
  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#2b2438';g.fillRect(0,0,vw,vh);begin3()}
 function rcEnd(){if(!RCm)return;P.x=RCm.px;P.y=RCm.py;F=RCm.F;CY=RCm.CY;CAM.R=RCm.R;CAM.th=RCm.th;CAM.h=RCm.h;CAM.back=RCm.back;SNT=RCm.SN;CST=RCm.CS;RCm=null;g.setTransform(dpr,0,0,dpr,0,0)}
 function facePlane(X,Y,H,fn){const p=proj(X,Y,H),q=proj(X+20,Y,H),u=proj(X,Y,H-20);if(!p||!q||!u)return;
@@ -1820,8 +1821,9 @@ function textF(t,X,Y,font,fill,stroke){const p=proj(X,Y,.3),q=proj(X+20,Y,.3),u=
 function roomShell(RW,RH,Y0,WH,wallCol,fl1,fl2,step,plank){
  const wc=wallCol||'#eee';
  face([[0,Y0,0],[RW,Y0,0],[RW,Y0,WH],[0,Y0,WH]],wc,[RW/2,Y0-50,WH/2]);
- face([[0,RH,0],[0,Y0,0],[0,Y0,WH],[0,RH,WH]],shadeW(wc),[RW+50,(Y0+RH)/2,WH/2]);
- face([[RW,Y0,0],[RW,RH,0],[RW,RH,WH],[RW,Y0,WH]],shadeW(wc),[-50,(Y0+RH)/2,WH/2]);
+ for(let y=Y0;y<RH;y+=14){const y1=Math.min(RH,y+14),c=[RW/2,(y+y1)/2,WH/2],wl=shadeW(wc);
+  face([[0,y1,0],[0,y,0],[0,y,WH],[0,y1,WH]],wl,[-50,c[1],WH/2]);
+  face([[RW,y,0],[RW,y1,0],[RW,y1,WH],[RW,y,WH]],wl,[RW+50,c[1],WH/2])}
  for(let y=Y0,j=0;y<RH;y+=step,j++){const y1=Math.min(RH,y+step);
   if(plank)face([[0,y,0],[RW,y,0],[RW,y1,0],[0,y1,0]],j%2?fl1:fl2,[RW/2,y,-20]);
   else for(let x=0,i=0;x<RW;x+=step,i++)face([[x,y,0],[Math.min(RW,x+step),y,0],[Math.min(RW,x+step),y1,0],[x,y1,0]],(i+j)%2?fl1:fl2,[x,y,-20])}
@@ -1846,7 +1848,7 @@ function drawRoomScene3(){const R=RM,b=R.b,v=R.v,n=NIGHTZ(),RW=256,RH=256;rcBegi
  E.push([114,()=>{begin3();boxF(170,254,64,114,0,10,'#8b5a2b');boxF(170,254,62,67,10,28,'#8b5a2b');boxF(176,252,68,112,10,16,b.roof,{late:true});boxF(178,202,68,80,16,21,'#ffffff',{late:true});flush3()}]);
  E.push([R.vy,()=>bb(R.vx,R.vy,()=>{const sx=v.x,sy=v.y,sf=v.fl,sm=v.mv,su=v.ux,sw=v.uy;const hop=R.wk>0?Math.abs(Math.sin((1.2-R.wk)*9))*10*Math.min(1,R.wk):0;v.x=R.vx;v.y=R.vy-hop;v.fl=R.vfl;v.mv=R.vmv;v.ux=R.vux;v.uy=0;drawVil(v);v.x=sx;v.y=sy;v.fl=sf;v.mv=sm;v.ux=su;v.uy=sw})]);
  E.push([R.y,()=>bb(R.x,R.y,()=>drawUbini(R.x,R.y))]);
- drawEnts(E);doorMat(RW,RH,128);
+ E.push([0,()=>fur3('rug',RW/2,196)]);E.push([232,()=>fur3('plant',22,238)]);E.push([232,()=>fur3('plant',RW-22,238)]);drawEnts(E);doorMat(RW,RH,128);
  if(R.wk>0){const ex=R.vx,ey=R.vy-52-Math.abs(Math.sin((1.2-R.wk)*9))*3;bb(R.vx,R.vy,()=>{g.fillStyle='#ff4a4a';g.beginPath();g.arc(ex,ey,7,0,6.3);g.fill();g.fillStyle='#fff';g.font='bold 11px Jua,sans-serif';g.textAlign='center';g.fillText('!',ex,ey+4)})}
  if(n&&!R.awake)bb(R.vx,R.vy,()=>{g.font='bold 12px Jua,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(60,60,120,.6)';g.lineWidth=2;for(let i=0;i<3;i++){const k=(T*1.1+i*.33)%1;g.globalAlpha=1-k;g.strokeText('z',R.vx+12+i*6+k*6,R.vy-46-k*16);g.fillText('z',R.vx+12+i*6+k*6,R.vy-46-k*16)}g.globalAlpha=1});
  rcEnd();g.fillStyle=n?'rgba(20,20,60,.28)':'rgba(255,240,200,.06)';g.fillRect(0,0,vw,vh)}
@@ -1876,7 +1878,7 @@ function drawOfficeScene3(){const R=OFC,b=R.b,RW=256,RH=256;rcBegin(RW,RH,R.y);
  E.push([124,()=>{begin3();counter3(84,196,100,124,22);boxF(100,114,94,102,22,25,'#ffffff',{late:true});boxF(104,118,92,100,24,27,'#ffffff',{late:true});flush3()}]);
  E.push([100,()=>bb(140,100,()=>drawStaff(140,100,R.hop))]);
  E.push([R.y,()=>bb(R.x,R.y,()=>drawUbini(R.x,R.y))]);
- drawEnts(E);doorMat(RW,RH,128);
+ E.push([0,()=>fur3('rug',RW/2,196)]);E.push([232,()=>fur3('plant',22,238)]);E.push([232,()=>fur3('plant',RW-22,238)]);drawEnts(E);doorMat(RW,RH,128);
  if(staffNear()&&!dlgOpen&&!panelOpen)tip3('A: 직원과 대화',140,104,40);
  rcEnd()}
 /* 박물관 */
@@ -1901,7 +1903,7 @@ function drawMuseumScene3(){const R=MU,b=R.b,RW=320,RH=264;rcBegin(RW,RH,R.y);
  E.push([162,()=>{begin3();counter3(244,312,134,162,24);flush3()}]);
  E.push([132,()=>bb(276,132,()=>drawStaff(276,132,R.hop,'#7a6a5a','#dfd5c4'))]);
  E.push([R.y,()=>bb(R.x,R.y,()=>drawUbini(R.x,R.y))]);
- drawEnts(E);doorMat(RW,RH,160);
+ E.push([0,()=>fur3('rug',RW/2,196)]);E.push([232,()=>fur3('plant',22,238)]);E.push([232,()=>fur3('plant',RW-22,238)]);drawEnts(E);doorMat(RW,RH,160);
  if(!dlgOpen&&!panelOpen){if(R.near>=0){const e=EXL[R.near],t=e.t==='dig'?(S.mu[e.k]?IT[e.k].n:'???'):(e.t==='bug'?'곤충':'물고기')+' 전시 · A: 목록';tip3(t,e.ix,e.t==='dig'?e.y:80,e.t==='dig'?26:20)}else if(profNear())tip3('A: 박사님과 대화',276,136,40)}
  rcEnd();hudChip('기증 '+mcount()+'/'+MUTOT,10,vh*.14)}
 /* 옷 가게 */
@@ -1919,7 +1921,7 @@ function drawClothesScene3(){const R=CS,b=R.b,RW=320,RH=264;rcBegin(RW,RH,R.y);
  E.push([184,()=>{begin3();counter3(238,314,150,184,24,'#d99a5a');boxF(250,266,152,158,24,28,'#ffe8f0',{late:true});flush3()}]);
  E.push([150,()=>bb(278,144,()=>drawStaff(278,144,R.hop,'#e86a9a','#fff0f5'))]);
  E.push([R.y,()=>bb(R.x,R.y,()=>drawUbini(R.x,R.y))]);
- drawEnts(E);doorMat(RW,RH,160);
+ E.push([0,()=>fur3('rug',RW/2,196)]);E.push([232,()=>fur3('plant',22,238)]);E.push([232,()=>fur3('plant',RW-22,238)]);drawEnts(E);doorMat(RW,RH,160);
  if(!dlgOpen&&!panelOpen){if(R.near>=0){const e=CSM[R.near];tip3(OUTS[e.k].n+' · A: 보기',e.x,e.y,56)}else if(R.mir)tip3('거울 · A: 꾸미기',160,80,40);else if(clerkNearC())tip3('A: 점원과 대화',278,146,36)}
  rcEnd()}
 /* 상점 */
@@ -1940,7 +1942,7 @@ function drawShopScene3(){const R=SHP,b=R.b,RW=shw(),RH=256;rcBegin(RW,RH,R.y);
  E.push([100,()=>bb(R.cx,100,()=>drawClerk(R.cx,100,R.cf,R.hop,R.g>0))]);
  E.push([96,()=>fur3('plant',19,96)]);
  E.push([R.y,()=>bb(R.x,R.y,()=>drawUbini(R.x,R.y))]);
- drawEnts(E);doorMat(RW,RH,128);
+ E.push([0,()=>fur3('rug',RW/2,196)]);E.push([232,()=>fur3('plant',22,238)]);E.push([232,()=>fur3('plant',RW-22,238)]);drawEnts(E);doorMat(RW,RH,128);
  if(!dlgOpen&&!panelOpen){if(R.near>=0){const it=SI[R.near],pr=siPrice(it),own=!it.f&&it.k!=='seed'&&it.k!=='bag'&&S.hats.includes(it.k),t=it.n+' · '+(it.k==='rack'?'옷 구경':own?'보유':pr?pr+(it.k==='vend'?'P':'벨'):'최대');
    tip3(t,it.ix,it.k==='bag'?150:it.k==='vend'?124:it.f?it.y:70,it.k==='bag'?40:it.k==='vend'?50:it.f?36:24,'A: 살펴보기')}else if(clerkNear())tip3('A: 점원과 대화',RW-50,110,38)}
  if(R.mt>0)tip3(R.msg,R.cx,100,52,null,'#fff');
