@@ -130,7 +130,7 @@ function pool(D,L,m,night){const o={};L.forEach(k=>{const d=D[k];if(d.m.includes
 const mTxt=d=>{const m=d.m;return(m.length===12?'연중':m[0]+'~'+m[m.length-1]+'월')+' · '+(d.tm==='a'?'하루 종일':d.tm==='n'?'밤':'낮')+(ROCKB.includes(d.id)?' · 돌 밑':'')};
 const DEX=Object.keys(IT).filter(k=>['fruit','fish','bug','dig'].includes(IT[k].k));
 const REQ=['apple','orange','peach','carp','koi','gold','snail','butter','lady','flower'];
-const TOOLS=[{id:'hand',n:'손',e:'✋'},{id:'shovel',n:'삽',e:'⛏️'},{id:'net',n:'잠자리채',e:'🥅'},{id:'rod',n:'낚싯대',e:'🎣'},{id:'seed',n:'꽃씨',e:'🌱'}];
+const TOOLS=[{id:'hand',n:'손',e:'✋'},{id:'shovel',n:'삽',e:'⛏️'},{id:'net',n:'잠자리채',e:'🥅'},{id:'rod',n:'낚싯대',e:'🎣'},{id:'seed',n:'꽃씨',e:'🌱'},{id:'sap',n:'묘목',e:'🌳'}];
 const HATS={ribbon:{n:'핑크 리본',p:200},chef:{n:'요리사 모자',p:400},crown:{n:'황금 왕관',p:800}};
 const FUND=[500,1500,3500];
 const FCOL=['#ff7aa8','#ffd23f','#b58cff','#ff9f43','#6ec5ff'];
@@ -414,7 +414,7 @@ function savePanel(msg){let t=0;try{const r=localStorage.getItem(LSK);if(r)t=JSO
 function encCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(snap()))))}
 function decCode(c){return JSON.parse(decodeURIComponent(escape(atob(c.trim()))))}
 function refreshAway(){VIL.forEach(v=>{v.away=!S.res.includes(v.id);if(v.away)v.in=false})}
-function afterLoad(){applyHouses();applyFur();refreshAway();money();setTool(0);$('sndb').textContent=S.snd?'🔊':'🔇';if(!S.req||!Object.keys(S.req).length)newReq()}
+function afterLoad(){applyHouses();mphSet();applyFur();refreshAway();money();setTool(0);$('sndb').textContent=S.snd?'🔊':'🔇';if(!S.req||!Object.keys(S.req).length)newReq()}
 function helpPanel(){openPanel('❓ 놀이 방법',`<p>🕹️ 조이스틱/방향키/WASD로 이동<br>🅰️ A(또는 Z·스페이스): 사용·말하기<br>🅱️ 노란 버튼(또는 X): 도구 바꾸기</p>
 <div class="row"><span class="nm">✋ 손</span><small>나무 흔들기 · 꽃 따기 · 이웃과 대화</small></div>
 <div class="row"><span class="nm">삽</span><small>땅에 ✕ 표시 파기 · 바위 깨기</small></div>
@@ -447,7 +447,7 @@ function sleep(){const f=$('fade');f.style.opacity=1;setTimeout(()=>{if(S.t<360)
 
 /* ---------- 행동 ---------- */
 function setTool(i){if(PL){PL=null;toast('놓기를 취소했어요')}toolI=(i+TOOLS.length)%TOOLS.length;$('tl').innerHTML=toolIcon(TOOLS[toolI].id,TOOLS[toolI].e);tnSet();if(P.fish)P.fish=null}
-function tnSet(){const t=TOOLS[toolI],el=$('tn');if(!el)return;if(t.id==='shovel'){const w=S.pw||0;el.innerHTML='삽 <span style="color:'+(w?'#e8590c':'#9a8a78')+'">💪'+w+'</span>'}else el.textContent=t.id==='seed'?`꽃씨 ${S.seeds}`:t.n}
+function tnSet(){const t=TOOLS[toolI],el=$('tn');if(!el)return;if(t.id==='shovel'){const w=S.pw||0;el.innerHTML='삽 <span style="color:'+(w?'#e8590c':'#9a8a78')+'">💪'+w+'</span>'}else el.textContent=t.id==='seed'?`꽃씨 ${S.seeds}`:t.id==='sap'?`묘목 ${S.sap||0}`:t.n}
 function targetPt(){return[P.x+P.fx*26,P.y-8+P.fy*26]}
 function act(){
  initAudio();
@@ -482,7 +482,7 @@ function act(){
  if(id==='shovel'){P.swing=P.sm=.34;sfx.hit();
   {const ti=trees.findIndex(t=>t.tx===tx&&t.ty===ty);if(ti>=0){const tr=trees[ti];
    if(!(S.pw>0)){tr.shake=.4;toast('💪 힘이 없어요! 열매를 먹으면 나무를 뽑을 수 있어요');return}
-   S.pw--;tnSet();trees.splice(ti,1);solid.delete(K(tx,ty));addDust(tx*TS+16,ty*TS+16,18,'#6a8a3a');addDust(tx*TS+16,ty*TS+10,10,'#8a5a30');sfx.get();
+   S.pw--;tnSet();if(tr.pl)S.ptr=(S.ptr||[]).filter(q=>!(q.tx===tx&&q.ty===ty));else(S.cut=S.cut||[]).push(tx+','+ty);trees.splice(ti,1);solid.delete(K(tx,ty));addDust(tx*TS+16,ty*TS+16,18,'#6a8a3a');addDust(tx*TS+16,ty*TS+10,10,'#8a5a30');sfx.get();
    if(tr.fruit)give(tr.kind,1,tx*TS+16,ty*TS+8);give('acorn',1,tx*TS+16,ty*TS+8);toast('🌳 영차! 나무를 뽑았어요 (남은 힘 '+S.pw+')');save();return}}
   const rk=rocks.find(r=>r.tx===tx&&r.ty===ty&&!r.gone);
   if(rk){rk.hit=.25;rk.hp--;addDust(tx*TS+16,ty*TS+14,10,'#9a9a9a');if(Math.random()<.3){const rp=pool(BD,ROCKB,dayInfo().m,isNightT()),bk=wpick(rp);if(bk&&critters.length<40){critters.push({k:bk,x:tx*TS+16,y:(ty+1)*TS+4,vx:0,vy:0,t:0,ph:Math.random()*6,rk:1,life:30});toast('앗! 돌 밑에서 '+BD[bk].n+'이(가) 나왔어요!')}}if(rk.hp<=0){rk.gone=true;const n=1+(Math.random()<.5?1:0);give('stone',n,tx*TS+16,ty*TS);if(Math.random()<.12)give('ore',1,tx*TS+16,ty*TS)}return}
@@ -497,6 +497,9 @@ function act(){
  if(id==='rod'){
   if(cnt()>=S.cap){toast('가방이 가득 찼어요!');sfx.bad();return}
   if(tx>=0&&ty>=0&&tx<W&&ty<H&&map[ty][tx]===1){P.fish={ph:'wait',t:1.2+Math.random()*2.8,tx,ty};sfx.splash();toast('🎣 찌를 던졌어요... 기다려요')}else toast('물 앞에서 던져야 해요');return}
+ if(id==='sap'){
+  if(!(S.sap>0)){toast('묘목이 없어요. 상점에서 살 수 있어요');sfx.bad();return}
+  if(freeTile(tx,ty)&&!S.fo.some(f=>f.tx===tx&&f.ty===ty)){S.sap--;const kd=pick(['apple','orange','peach']);trees.push({tx,ty,kind:kd,fruit:false,shake:0,pl:1});solid.add(K(tx,ty));(S.ptr=S.ptr||[]).push({tx,ty,kind:kd});pop(tx*TS+16,ty*TS+8,'🌳');sfx.get();setTool(toolI);save();toast('🌳 묘목을 심었어요! 내일부터 열매가 열려요')}else toast('여기엔 심을 수 없어요');return}
  if(id==='seed'){
   if(S.seeds<1){toast('꽃씨가 없어요. 상점에서 살 수 있어요');sfx.bad();return}
   if(freeTile(tx,ty)){S.seeds--;S.flowers.push({tx,ty,stage:0,c:pick(FCOL)});pop(tx*TS+16,ty*TS+8,'🌱');sfx.get();setTool(toolI);toast('꽃씨를 심었어요!')}else toast('여기엔 심을 수 없어요');return}
@@ -867,6 +870,12 @@ function czHTML(){const CU=S.cu,sw=(k,list,cur)=>list.map(c=>`<button data-a="cu
  else if(czTab==='out'){h+=`<div class="row"><span class="nm">입는 옷</span><button class="btn g" data-a="wo" data-v="${S.ou||''}" ${S.ou?'':'disabled'}>벗기</button></div>`+outRows(false)+'<p><small>옷은 상점 옷걸이에서 살 수 있고, 계절 이벤트 선물도 있어요.</small></p>'}
  else{const hs=Object.keys(HATS).filter(k=>S.hats.includes(k));h+=hs.length?hs.map(k=>`<div class="row"><span class="nm">${HATS[k].n}<br><small>${S.hat===k?'쓰는 중':'가지고 있음'}</small></span><button class="btn ${S.hat===k?'g':'y'}" data-a="czh" data-v="${k}">${S.hat===k?'벗기':'쓰기'}</button></div>`).join(''):'<p>모자가 없어요. 상점에서 살 수 있어요.</p>'}
  return h}
+function mphSet(){const e=$('mph');if(!e)return;if(!S.phc){e.style.display='none';return}
+ const ic=[['pt','#ff9f3a'],['tk','#8b6cf0'],['map','#3aa0d8'],['ev','#ff5a78'],['tn','#5cb85c'],['set','#6b7a90']];
+ e.innerHTML='<div class="mt" id="mpt">📱</div>'+ic.map(c=>`<button data-m="${c[0]}"><i style="background:${c[1]}">${PIC[c[0]]}</i></button>`).join('');e.style.display='flex';mphClk()}
+function mphClk(){const e=$('mpt');if(!e||!S.phc)return;const m=Math.floor(S.t||0);e.textContent=String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+setInterval(mphClk,5000);
+$('mph').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;try{initAudio()}catch(x){}if(!dlgOpen&&!TR&&!SC)phonePanel(b.dataset.m)});
 function phonePanel(pg){pg=pg||'home';peReset();let h='';
  if(pg==='home'){h=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px 4px;padding:10px 0 6px">
  <button class="pa" data-a="ph" data-v="pt"><i style="background:#ff9f3a">${PIC.pt}</i>포인트</button>
@@ -877,7 +886,7 @@ function phonePanel(pg){pg=pg||'home';peReset();let h='';
  <button class="pa" data-a="ph" data-v="tn"><i style="background:#5cb85c">${PIC.tn}</i>무 시세</button>
  <button class="pa" data-a="ph" data-v="map"><i style="background:#3aa0d8">${PIC.map}</i>지도</button>
  <button class="pa" data-a="ph" data-v="cz"><i style="background:#4a90d9">${PIC.wd}</i>꾸미기</button>
- <button class="pa" data-a="phh"><i style="background:#e5588f">${PIC.hp}</i>놀이 방법</button></div>`}
+ <button class="pa" data-a="phh"><i style="background:#e5588f">${PIC.hp}</i>놀이 방법</button></div><div class="row"><span class="nm">📱 핸드폰 들고 다니기<br><small>화면 아래에 작은 핸드폰이 떠요</small></span><button class="btn ${S.phc?'':'g'}" data-a="phc">${S.phc?'켜짐':'꺼짐'}</button></div>`}
  else if(pg==='set'){h=`<h4 style="margin:4px 0">설정</h4><div class="row"><span class="nm">소리</span><button class="btn ${S.snd?'':'g'}" data-a="phs">${S.snd?'켜짐':'꺼짐'}</button></div><div class="row"><span class="nm">배경음악</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px">${BGMS.map((q,i)=>`<button class="btn ${(S.bgm|0)===i?'':'g'}" data-a="phb" data-v="${i}">${q[0]} ${q[1]}</button>`).join('')}</div><div class="row"><span class="nm">저장 · 불러오기</span><button class="btn" data-a="phsv">열기</button></div><div class="row"><span class="nm">놀이 방법</span><button class="btn g" data-a="phh">보기</button></div>`}
  else if(pg==='pt'){const e=S.pe;h=`<h4 style="margin:4px 0">포인트 이벤트</h4><p><small>연속 출석 ${e.st}일째 · 7일마다 +100P · 오늘 미션을 모두 받으면 +60P</small></p>`+MIS.map(m=>{const pr=Math.min(m.t,misProg(m)),done=!!e.cl[m.k],ok=pr>=m.t;return`<div class="row"><span class="nm">${m.n}<br><small>${pr}/${m.t} · ${m.p}P</small></span><button class="btn ${done?'g':'y'}" data-a="pcl" data-v="${m.k}" ${(!ok||done)?'disabled':''}>${done?'완료':'받기'}</button></div>`}).join('')}
  else if(pg==='tk'){h=`<h4 style="margin:4px 0">섬 여행 티켓</h4><p>가진 티켓 <b>${S.tk}장</b><br><small>비행장 조종사에게 쓰면 다른 섬에 놀러 갈 수 있어요. 1회용이에요.<br>상점 안 자판기에서 100P에 살 수 있어요.</small></p>`}
@@ -889,7 +898,7 @@ function phonePanel(pg){pg=pg||'home';peReset();let h='';
  else if(pg==='cons'){h=`<h4 style="margin:4px 0">공사 현황</h4>`+consHTML()}
  if(pg!=='home')h+='<div class="row"><button class="btn g" data-a="ph" data-v="home">◀ 홈으로</button></div>';
  openPanel('스마트폰',phoneShell(h),'phone')}
-Object.assign(ACT,{ph(v){phonePanel(v)},phb(v){initAudio();S.bgm=+v;bgmT=0;save();phonePanel('set')},phs(){S.snd=S.snd?0:1;$('sndb').textContent=S.snd?'🔊':'🔇';phonePanel('set')},phsv(){closePanel();savePanel()},phh(){closePanel();helpPanel()},
+Object.assign(ACT,{phc(){S.phc=S.phc?0:1;mphSet();save();phonePanel('home')},ph(v){phonePanel(v)},phb(v){initAudio();S.bgm=+v;bgmT=0;save();phonePanel('set')},phs(){S.snd=S.snd?0:1;$('sndb').textContent=S.snd?'🔊':'🔇';phonePanel('set')},phsv(){closePanel();savePanel()},phh(){closePanel();helpPanel()},
  pcl(k){const m=MIS.find(q=>q.k===k),e=peReset();if(!m||e.cl[k]||misProg(m)<m.t)return;e.cl[k]=1;S.pt+=m.p;let msg='+'+m.p+'P';
   if(k==='att'){e.st=e.ld===ymd(1)?e.st+1:(e.ld===ymd(0)?e.st:1);e.ld=ymd(0);if(e.st%7===0){S.pt+=100;msg+=' · 7일 연속 보너스 +100P'}}
   if(MIS.every(q=>e.cl[q.k])){S.pt+=60;msg+=' · 전부 완료 +60P'}
@@ -1087,12 +1096,13 @@ const SI=[{k:'seed',x:34,ix:34,iy:88,n:'꽃씨 5개',d:'풀밭에 심으면 이�
 {k:'chef',x:106,ix:106,iy:88,n:'요리사 모자',d:'하얗고 폭신한 요리사 모자.'},
 {k:'crown',x:142,ix:142,iy:88,n:'황금 왕관',d:'섬 주인에게 어울리는 반짝이는 왕관.'},
 {k:'bag',x:60,ix:60,iy:164,n:'가방 늘리기',d:'가방 칸 수를 늘려 줘요.'},
-{k:'vend',x:26,ix:26,iy:138,n:'티켓 자판기',d:'포인트로 섬 여행 티켓(1회용)을 뽑아요.'}];
+{k:'vend',x:26,ix:26,iy:138,n:'티켓 자판기',d:'포인트로 섬 여행 티켓(1회용)을 뽑아요.'},
+{k:'sap',x:84,ix:84,iy:100,n:'나무 묘목',d:'삽으로 뽑은 자리에 심을 수 있어요. 다음 날부터 열매가 열려요. (도구 🌳 묘목)'}];
 const SHW=[256,320,384];
 function shw(){return SHW[S.sl-1]}
-function mkSI(){SI.length=6;const n=S.sl*2+2,cols=S.sl+1;for(let i=0;i<n;i++){const k=FORD[i],c=i%cols,r=(i/cols)|0,x=104+40*c,y=122+30*r;SI.push({k,f:true,x,y:y,ix:x,iy:y+16,n:FUR[k].n,d:FUR[k].d})}}
-function siPrice(it){if(it.k==='rack')return 0;if(it.k==='vend')return 100;if(it.f)return FUR[it.k].p;if(it.k==='bag'){const up=S.cap<45?[45,1200]:S.cap<60?[60,3000]:null;return up?up[1]:0}return it.k==='seed'?150:HATS[it.k].p}
-function sb(x,y){const RW=shw();return x<12||x>RW-12||y<82||y>254||(x>RW-92&&y<124)||Math.hypot(x-60,(y-140)*1.4)<24||Math.hypot(x-26,(y-122)*1.3)<14||SI.some(it=>it.f&&Math.hypot(x-it.x,(y-it.y+4)*1.3)<11)}
+function mkSI(){SI.length=7;const n=S.sl*2+2,cols=S.sl+1;for(let i=0;i<n;i++){const k=FORD[i],c=i%cols,r=(i/cols)|0,x=104+40*c,y=122+30*r;SI.push({k,f:true,x,y:y,ix:x,iy:y+16,n:FUR[k].n,d:FUR[k].d})}}
+function siPrice(it){if(it.k==='rack')return 0;if(it.k==='vend')return 100;if(it.f)return FUR[it.k].p;if(it.k==='bag'){const up=S.cap<45?[45,1200]:S.cap<60?[60,3000]:null;return up?up[1]:0}return it.k==='seed'?150:it.k==='sap'?250:HATS[it.k].p}
+function sb(x,y){const RW=shw();return x<12||x>RW-12||y<82||y>254||(x>RW-92&&y<124)||Math.hypot(x-60,(y-140)*1.4)<24||Math.hypot(x-26,(y-122)*1.3)<14||Math.hypot(x-84,(y-94)*1.3)<12||SI.some(it=>it.f&&Math.hypot(x-it.x,(y-it.y+4)*1.3)<11)}
 function enterShop(b){trans(()=>{mkSI();SHP={b,x:128,y:236,g:3,hop:0,cx:shw()-48,cf:1,msg:'어서 오세요!',mt:3,near:-1};P.fx=0;P.fy=-1;P.moving=false;try{beep(520,.07,'triangle',.04)}catch(e){}})}
 function exitShop(){trans(()=>{if(!SHP)return;const b=SHP.b;SHP=null;P.x=(b.dx+.5)*TS;P.y=(b.dy+.5)*TS+14;P.fx=0;P.fy=1;P.moving=false;save();toast('🚪 상점에서 나왔어요')})}
 function shopUpdate(dt){const R=SHP,busy=moveIn2(R,dt,sb);
@@ -1110,6 +1120,7 @@ function buyPanel(i){const it=SI[i],k=it.k,p=siPrice(it);if(k==='rack'){rackPane
  h+=`<div class="row"><span class="nm"><b>${it.n}</b><br><small>${it.d}</small></span></div>`;
 if(k==='vend'){h+=`<p>내 포인트 <b>${S.pt}P</b> · 가진 티켓 ${S.tk}장</p><div class="row"><span class="nm">섬 여행 티켓 (1회용)<br><small>100P</small></span><button class="btn" data-a="db" data-v="${i}" ${S.pt<100?'disabled':''}>뽑기</button></div><p><small>포인트는 스마트폰의 포인트 이벤트에서 모을 수 있어요.</small></p>`}
  else if(it.f){const placed=S.fo.filter(f=>f.k===k).length+S.fh.filter(f=>f.k===k).length;h+=`<p>가방 ${S.fu[k]||0}개 · 놓아둔 것 ${placed}개 · 내 벨: <b>${S.money.toLocaleString('ko-KR')}</b></p><div class="row"><span class="nm">1개<br><small>${p}벨</small></span><button class="btn" data-a="db" data-v="${i}" ${S.money<p?'disabled':''}>사기</button></div>`}
+ else if(k==='sap'){h+=`<p>내 묘목: ${S.sap||0}개 · 내 벨: <b>${S.money.toLocaleString('ko-KR')}</b></p><div class="row"><span class="nm">묘목 1개<br><small>${p}벨</small></span><button class="btn" data-a="db" data-v="${i}" ${S.money<p?'disabled':''}>사기</button></div><p><small>도구를 🌳 묘목으로 바꾸고 풀밭 앞에서 A!</small></p>`}
  else if(k==='seed'){h+=`<p>내 꽃씨: ${S.seeds}개 · 내 벨: <b>${S.money.toLocaleString('ko-KR')}</b></p><div class="row"><span class="nm">5개 묶음<br><small>${p}벨</small></span><button class="btn" data-a="db" data-v="${i}" ${S.money<p?'disabled':''}>사기</button></div>`}
  else if(k==='bag'){const up=S.cap<45?45:S.cap<60?60:0;h+=up?`<p>지금 ${S.cap}칸 → ${up}칸 · 내 벨: <b>${S.money.toLocaleString('ko-KR')}</b></p><div class="row"><span class="nm">가방 확장<br><small>${p}벨</small></span><button class="btn" data-a="db" data-v="${i}" ${S.money<p?'disabled':''}>사기</button></div>`:'<p>가방이 이미 최대 크기예요!</p>'}
  else{own=S.hats.includes(k);h+=`<p>내 벨: <b>${S.money.toLocaleString('ko-KR')}</b></p><div class="row"><span class="nm">${own?(S.hat===k?'착용 중':'가지고 있음'):p+'벨'}</span>${own?`<button class="btn g" data-a="dw" data-v="${i}">${S.hat===k?'벗기':'쓰기'}</button>`:`<button class="btn" data-a="db" data-v="${i}" ${S.money<p?'disabled':''}>사기</button>`}</div>`}
@@ -1118,6 +1129,7 @@ if(k==='vend'){h+=`<p>내 포인트 <b>${S.pt}P</b> · 가진 티켓 ${S.tk}장<
 ACT.db=function(v){const i=+v,it=SI[i],k=it.k,p=siPrice(it);if(k==='vend'){if(S.pt<p)return;S.pt-=p;S.tk++;sfx.get();save();toast('🎫 티켓이 툭 떨어졌어요!');if(SHP){SHP.hop=.4}buyPanel(i);return}if(S.money<p)return;
  if(it.f){S.money-=p;S.fu[k]=(S.fu[k]||0)+1}
  else if(k==='seed'){S.money-=p;S.seeds+=5}
+ else if(k==='sap'){S.money-=p;S.sap=(S.sap||0)+1;tnSet()}
  else if(k==='bag'){const up=S.cap<45?45:60;S.money-=p;S.cap=up}
  else{if(S.hats.includes(k))return;S.money-=p;S.hats.push(k);S.hat=k}
  evt('buy');sfx.get();money();if(SHP){SHP.hop=.7;SHP.msg='고마워요! 또 오세요~';SHP.mt=2.2}save();buyPanel(i)};
@@ -1132,6 +1144,7 @@ function tag(x,y,t,done){g.fillStyle=done?'#9aa':'#fffbe8';g.beginPath();g.round
 function drawSItem(it,i){const k=it.k,x=it.x,R=SHP,hl=R.near===i;
  if(k==='bag'||k==='vend'||k==='rack')return;
  const by=hl?-Math.abs(Math.sin(T*6))*2:0;
+ if(k==='sap'){ell(x,96,12,4,'rgba(0,0,0,.18)');g.fillStyle='#c0603a';g.beginPath();g.moveTo(x-8,84+by);g.lineTo(x+8,84+by);g.lineTo(x+6,96+by);g.lineTo(x-6,96+by);g.closePath();g.fill();line(x,84+by,x,72+by,'#8b5a2b',2.5);circ(x,68+by,8,'#3fae5a');circ(x-5,72+by,5,'#4fc26a');circ(x+5,72+by,5,'#4fc26a');tag(x,98,250,false);return}
  if(it.f){drawFur(k,x,it.y+by);tag(x,it.y+3,FUR[k].p,false);return}
  ell(x,56,13,4,'#a9743a');
  if(k==='seed'){g.fillStyle='#e8c98a';g.beginPath();g.roundRect(x-9,34+by,18,20,3);g.fill();g.fillStyle='#c9a05a';g.fillRect(x-9,34+by,18,4);g.fillStyle='#fff';g.fillRect(x-6,41+by,12,8);line(x,41+by,x,36+by,'#4a9a3a',2);ell(x+3,36+by,3,2,'#6cc36b');circ(x,45+by,2.3,'#ff7aa8')}
@@ -1247,7 +1260,7 @@ function cityIn(x,y){const dx=x-CCX,dy=y-CCY,d=Math.hypot(dx,dy);return(d<172&&M
 const CSLOT=Array.from({length:20},(_,m)=>107.5+m*325/19),CSHI=[1,3,5,7,9,11,13,15,17];
 const CPOS=CSHI.map((m,k)=>{const deg=120+k*37.5,a=deg*Math.PI/180,x=CCX+CRR*Math.cos(a),y=CCY+CRR*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);return{x,y,f,deg,w:118,D:54,dx:x+Math.cos(f)*14,dy:y+Math.sin(f)*14}});
 const CSHOPS=[
- {n:'꽃집',e:'🌷',roof:'#ff8fb8',wall:'#fff2f7',k:'꽃지니',g:'어서 와요~ 꽃향기 좋죠? 🌷',it:[{e:'🌱',n:'꽃씨 5개',p:150,f:'seed'},{e:'🌸',n:'꽃 한 송이',p:90,f:'inv',k:'flower'}]},
+ {n:'꽃집',e:'🌷',roof:'#ff8fb8',wall:'#fff2f7',k:'꽃지니',g:'어서 와요~ 꽃향기 좋죠? 🌷',it:[{e:'🌱',n:'꽃씨 5개',p:150,f:'seed'},{e:'🌳',n:'나무 묘목',p:250,f:'sap'},{e:'🌸',n:'꽃 한 송이',p:90,f:'inv',k:'flower'}]},
  {n:'과일 가게',e:'🍎',roof:'#e8453c',wall:'#fff1e0',k:'과일왕 아저씨',g:'싱싱한 과일이 왔어요! 먹으면 힘이 불끈!',it:[{e:'🍎',n:'사과',p:80,f:'inv',k:'apple'},{e:'🍊',n:'오렌지',p:90,f:'inv',k:'orange'},{e:'🍑',n:'복숭아',p:100,f:'inv',k:'peach'}]},
  {n:'가구점',e:'🪑',roof:'#a8743a',wall:'#fff4e0',k:'우드 사장님',g:'우리 집을 꾸밀 가구가 가득해요!',it:'fur'},
  {n:'카페',e:'☕',roof:'#8b5a2b',wall:'#f7ead8',k:'바리스타 라떼',g:'어서 오세요. 오늘의 케이크는 힘이 솟는 맛이에요 🍰',it:[{e:'☕',n:'따뜻한 커피',p:100,f:'msg',m:'☕ 후루룹~ 따뜻하고 기분 좋아요!'},{e:'🍰',n:'힘 솟는 케이크',p:300,f:'pw'}]},
@@ -1283,6 +1296,7 @@ function cityBuy(v){const[i,j]=v.split(':').map(Number),sh=CSHOPS[i],its=sh.it==
  if(S.money<it.p){toast('벨이 부족해요 💸');sfx.bad();return}
  if(it.f==='inv'){if(cnt()+1>S.cap){toast('가방이 가득 찼어요!');sfx.bad();return}S.inv[it.k]=(S.inv[it.k]||0)+1}
  else if(it.f==='seed')S.seeds+=5;
+ else if(it.f==='sap'){S.sap=(S.sap||0)+1;tnSet()}
  else if(it.f==='fur')S.fu[it.k]=(S.fu[it.k]||0)+1;
  else if(it.f==='tk')S.tk++;
  else if(it.f==='pw'){S.pw=Math.min(9,(S.pw||0)+1);tnSet()}
@@ -1400,7 +1414,8 @@ function buildHouse(id,x,y){const b=vhOf(id),v=VIL.find(q=>q.id===id);if(!b)retu
  for(let j=0;j<2;j++)for(let i=0;i<2;i++){map[y+j][x+i]=4;solid.add(K(x+i,y+j))}
  if(v){v.house=b;b.v=v;v.hx=v.x=v.tx=(b.dx+.5)*TS;v.hy=v.y=v.ty=(b.dy+.5)*TS}}
 function unbuildHouse(b){if(b.built){for(let j=0;j<2;j++)for(let i=0;i<2;i++){if(map[b.y+j]&&map[b.y+j][b.x+i]===4)map[b.y+j][b.x+i]=0;solid.delete(K(b.x+i,b.y+j))}}b.built=false;b.placed=false;b.x=b.y=b.dx=b.dy=-50}
-function applyHouses(){
+function applyTrees(){const c=new Set(S.cut||[]);for(let i=trees.length-1;i>=0;i--){const t=trees[i];if(!t.pl&&c.has(t.tx+','+t.ty)){solid.delete(K(t.tx,t.ty));trees.splice(i,1)}}(S.ptr||[]).forEach(q=>{if(!trees.some(t=>t.tx===q.tx&&t.ty===q.ty)){trees.push({tx:q.tx,ty:q.ty,kind:q.kind,fruit:false,shake:0,pl:1});solid.add(K(q.tx,q.ty))}})}
+function applyHouses(){applyTrees();
  applyFur();if(S.hm)placeHome(S.hm[0],S.hm[1]);
  for(const b of BLD)if(b.k==='vh'&&b.placed&&!S.hp[b.vid])unbuildHouse(b);
  for(const id in S.hp){const b=vhOf(id);if(b&&!b.built)buildHouse(id,S.hp[id][0],S.hp[id][1])}
@@ -2092,7 +2107,7 @@ function start(d){
  const best=Math.max(lt,(d&&d.t)||0);
  const had=(REM&&REM.S&&(REM.t||0)>best&&loadFrom(REM))||loadFrom(d)||loadLS();
  if(!S.req||!Object.keys(S.req).length)newReq();
- applyHouses();refreshAway();spawnSpots();money();setTool(0);setTimeout(()=>{const ev=curEv();if(ev&&!(S.ev&&S.ev[ev.k+'-'+dayInfo().y]))toast('🎉 '+ev.n+'! 스마트폰 이벤트에서 선물을 받아요');else if(merchOn())toast('🥬 오늘은 무 장수가 와 있어요!')},2500);$('sndb').textContent=S.snd?'🔊':'🔇';
+ applyHouses();mphSet();refreshAway();spawnSpots();money();setTool(0);setTimeout(()=>{const ev=curEv();if(ev&&!(S.ev&&S.ev[ev.k+'-'+dayInfo().y]))toast('🎉 '+ev.n+'! 스마트폰 이벤트에서 선물을 받아요');else if(merchOn())toast('🥬 오늘은 무 장수가 와 있어요!')},2500);$('sndb').textContent=S.snd?'🔊':'🔇';
  try{window.claude?.hot?.snapshot(()=>snap())}catch(e){}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
  requestAnimationFrame(frame);
