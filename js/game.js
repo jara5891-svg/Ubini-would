@@ -1256,9 +1256,9 @@ function scAct(){
 
 /* ---------- 우비니 시티: 상점가 ---------- */
 const CCX=500,CCY=300,CRR=190;
-function cityIn(x,y){const dx=x-CCX,dy=y-CCY;if(Math.hypot(dx,dy*1.2)<=40)return false;if(Math.abs(dx)<=92&&Math.abs(dy)<=92)return true;if(Math.abs(dx)<34&&dy>-394&&dy<300)return true;return Math.abs(dy)<34&&Math.abs(dx)<394}
+function cityIn(x,y){const dx=x-CCX,dy=y-CCY;if(Math.hypot(dx,dy*1.2)<=40)return false;if(Math.abs(dx)<=140&&Math.abs(dy)<=140)return true;if(Math.abs(dx)<69&&dy>-534&&dy<440)return true;return Math.abs(dy)<69&&Math.abs(dx)<534}
 const CPOS=(()=>{const A=[[0,[[1,0],[-1,0],[1,1],[-1,1],[1,2],[-1,2]]],[1,[[-1,0],[-1,1],[-1,2]]],[2,[[1,0],[-1,0],[1,1],[-1,1]]],[3,[[1,0],[1,1],[1,2]]]],Q=A.map(a=>a[1].map(z=>[a[0],z[0],z[1]])),out=[];for(let r=0;out.length<16;r++)Q.forEach(q=>{if(q[r])out.push(q[r])});
- return out.map(([arm,side,i])=>{const U=[[0,-1],[1,0],[0,1],[-1,0]][arm],Pp=[-U[1],U[0]],dist=90+50+i*100,x=CCX+U[0]*dist+Pp[0]*side*35,y=CCY+U[1]*dist+Pp[1]*side*35,f=Math.atan2(-Pp[1]*side,-Pp[0]*side);return{x,y,f,w:100,D:54,dx:x+Math.cos(f)*14,dy:y+Math.sin(f)*14}})})();
+ return out.map(([arm,side,i])=>{const U=[[0,-1],[1,0],[0,1],[-1,0]][arm],Pp=[-U[1],U[0]],dist=140+50+i*130,x=CCX+U[0]*dist+Pp[0]*side*70,y=CCY+U[1]*dist+Pp[1]*side*70,f=Math.atan2(-Pp[1]*side,-Pp[0]*side);return{x,y,f,w:100,D:54,dx:x+Math.cos(f)*14,dy:y+Math.sin(f)*14}})})();
 const CSHOPS=[
  {n:'꽃집',e:'🌷',roof:'#ff8fb8',wall:'#fff2f7',k:'꽃지니',g:'어서 와요~ 꽃향기 좋죠? 🌷',it:[{e:'🌱',n:'꽃씨 5개',p:150,f:'seed'},{e:'🌳',n:'나무 묘목',p:250,f:'sap'},{e:'🌸',n:'꽃 한 송이',p:90,f:'inv',k:'flower'}]},
  {n:'과일 가게',e:'🍎',roof:'#e8453c',wall:'#fff1e0',k:'과일왕 아저씨',g:'싱싱한 과일이 왔어요! 먹으면 힘이 불끈!',it:[{e:'🍎',n:'사과',p:80,f:'inv',k:'apple'},{e:'🍊',n:'오렌지',p:90,f:'inv',k:'orange'},{e:'🍑',n:'복숭아',p:100,f:'inv',k:'peach'}]},
@@ -1291,7 +1291,7 @@ function cityAct(){
  for(let i=0;i<CSHOPS.length;i++)if(Math.hypot(SC.x-CPOS[i].dx,SC.y-CPOS[i].dy)<26){const sh=CSHOPS[i];try{beep(520,.07,'triangle',.04)}catch(e){}say(sh.k,[sh.g],()=>cshopPanel(i));return}
  const t=SC.tv.find(q=>Math.hypot(SC.x-q.x,SC.y-q.y)<44);
  if(t){const v=VIL.find(q=>q.id===t.id);if(v){evt('talk',1,v.id);say(v.n,[pick(v.L),'우비니 시티는 정말 신나는 곳이야!']);return}}
- if(SC.y>CCY+262&&Math.abs(SC.x-CCX)<34){openPanel('✈ 비행기','<p>우리 섬으로 돌아갈까요?</p><div class="row"><button class="btn y" data-a="goback">돌아가기</button><button class="btn g" data-a="invno">더 놀기</button></div>','back');return}
+ if(SC.y>CCY+400&&Math.abs(SC.x-CCX)<40){openPanel('✈ 비행기','<p>우리 섬으로 돌아갈까요?</p><div class="row"><button class="btn y" data-a="goback">돌아가기</button><button class="btn g" data-a="invno">더 놀기</button></div>','back');return}
  if(Math.hypot(SC.x-CCX,(SC.y-CCY)*1.2)<48){toast('⛲ 분수대에서 물이 졸졸~ 소원을 빌어봐요');return}
  toast('가게 문 앞에서 A를 누르면 들어가요 🏪')}
 function cshopPanel(i){const sh=CSHOPS[i];let h='<p>💰 '+S.money.toLocaleString()+'벨 · 가방 '+cnt()+'/'+S.cap+'</p>';
@@ -1319,9 +1319,9 @@ function drawCity(){rcBegin(320,192);const px=SC.x,py=SC.y;P.x=px;P.y=py+36;CFX=
  const cs=20,cx0=Math.floor((px-230)/cs),cx1=Math.ceil((px+230)/cs),cy0=Math.floor((py-230)/cs),cy1=Math.ceil((py+120)/cs);
  for(let gx=cx0;gx<cx1;gx++)for(let gy=cy0;gy<cy1;gy++){const x=gx*cs,y=gy*cs,mx=x+cs/2-CCX,my=y+cs/2-CCY,d=Math.hypot(mx,my);let col=null;
   const ax=Math.abs(mx),ay=Math.abs(my),ch=(gx+gy)&1;
-  if(d<46)col='#8d8798';else if(d<54)col='#d8cfbf';else if(d<82)col=d>=62&&d<72?(ch?'#a79fb2':'#9a93a6'):ch?'#cfc5b4':'#c4b9a7';
-  else if((ax<36&&my>-400&&my<330)||(ay<36&&ax<400))col=ch?'#cfc5b4':'#c4b9a7';
-  else if(ax<92&&ay<92)col=ch?'#7fcb6d':'#76c465';
+  if(d<46)col='#8d8798';else if(d<54)col='#d8cfbf';else if(d<112)col=d>=86&&d<100?(ch?'#a79fb2':'#9a93a6'):ch?'#cfc5b4':'#c4b9a7';
+  else if((ax<70&&my>-545&&my<445)||(ay<70&&ax<545))col=ch?'#cfc5b4':'#c4b9a7';
+  else if(ax<140&&ay<140)col=ch?'#7fcb6d':'#76c465';
   if(col)face([[x,y,.5],[x+cs,y,.5],[x+cs,y+cs,.5],[x,y+cs,.5]],col,[0,0,-20])}
  flush3();
 const E=[],nr=(x,y)=>Math.abs(x-px)<340&&y>py-560&&y<py+150;
@@ -1352,17 +1352,17 @@ const E=[],nr=(x,y)=>Math.abs(x-px)<340&&y>py-560&&y<py+150;
   if(c.sd%3===0)cylF(c.x-nx*D/2,c.y-ny*D/2,1,.6,H+10,H+34,'#888',5);flush3()};
  const nrt=(x,y)=>Math.abs(x-px)<420&&y>py-620&&y<py+150;
  for(let si=0;si<CPOS.length;si++){const c=CPOS[si];if(nr(c.x,c.y))E.push([c.y+(Math.abs(Math.cos(c.f))>.7?-c.w/2+4:Math.max(0,-Math.sin(c.f)*c.D)*.6-4),()=>bld(CSHOPS[si],c,si,false)])}
- {let m=0;for(const qx of[-1,1])for(const qy of[-1,1])for(let a=0;a<4;a++)for(let b=0;b<4;b++,m++){const x=CCX+qx*(135+a*78),y=CCY+qy*(135+b*80);if(!nrt(x,y)||y>CCY+260)continue;const f=Math.atan2(CCY-y,CCX-x),c={x,y,f,w:60,D:40,sd:m},H=80+(m*37)%70;E.push([y-8,()=>tower(c,H,WC[(m+2)%8],RC[(m*5)%8],true)])}}
- for(let m=0;m<22;m++){const t=m/22*4,side=t|0,u=(t%1)*920-460,x=CCX+[u,460,-u,-460][side],y=CCY+[-460,u,460,-u][side];if(!nrt(x,y)||y>CCY+260)continue;const f=Math.atan2(CCY-y,CCX-x),c={x,y,f,w:80,D:46,sd:m+1},H=150+(m*53)%90;E.push([y-12,()=>tower(c,H,['#c9d3e0','#d8cfc0','#b8c6d8','#e0d0d0'][m%4],['#6a7a92','#7a6a5a','#5a6a82','#8a5a5a'][m%4],false)])}
+ {let m=0;for(const qx of[-1,1])for(const qy of[-1,1])for(let a=0;a<4;a++)for(let b=0;b<4;b++,m++){const x=CCX+qx*(200+a*100),y=CCY+qy*(200+b*100);if(!nrt(x,y)||y>CCY+420)continue;const f=Math.atan2(CCY-y,CCX-x),c={x,y,f,w:60,D:40,sd:m},H=80+(m*37)%70;E.push([y-8,()=>tower(c,H,WC[(m+2)%8],RC[(m*5)%8],true)])}}
+ for(let m=0;m<32;m++){const t=m/32*4,side=t|0,u=(t%1)*1240-620,x=CCX+[u,620,-u,-620][side],y=CCY+[-620,u,620,-u][side];if(!nrt(x,y)||y>CCY+420)continue;const f=Math.atan2(CCY-y,CCX-x),c={x,y,f,w:80,D:46,sd:m+1},H=150+(m*53)%90;E.push([y-12,()=>tower(c,H,['#c9d3e0','#d8cfc0','#b8c6d8','#e0d0d0'][m%4],['#6a7a92','#7a6a5a','#5a6a82','#8a5a5a'][m%4],false)])}
  const TRE=(x,y,r)=>E.push([y,()=>{begin3();cylF(x,y,1.6,1.6,0,9,'#8b5a2b',5);sphF(x,y,16,r,r,r*1.1,'#3fae5a',1);sphF(x,y-2,22,r*.7,r*.7,r*.7,'#4fc26a',1);flush3()}]);
- for(const qx of[-1,1])for(const qy of[-1,1]){[[62,62,9],[48,78,7],[78,48,7]].forEach(([a,b,r])=>{const x=CCX+qx*a,y=CCY+qy*b;if(nr(x,y))TRE(x,y,r)})}
- {const LP=[];for(let arm=0;arm<4;arm++)for(const side of[-1,1])for(const d of[130,230]){const U=[[0,-1],[1,0],[0,1],[-1,0]][arm];LP.push([CCX+U[0]*d-U[1]*side*30,CCY+U[1]*d+U[0]*side*30])}for(let k=0;k<8;k++){const a=(k*45+22.5)*Math.PI/180;LP.push([CCX+74*Math.cos(a),CCY+74*Math.sin(a)])}
+ for(const qx of[-1,1])for(const qy of[-1,1]){[[90,90,11],[70,118,8],[118,70,8],[100,50,7],[50,100,7]].forEach(([a,b,r])=>{const x=CCX+qx*a,y=CCY+qy*b;if(nr(x,y))TRE(x,y,r)})}
+ {const LP=[];for(let arm=0;arm<4;arm++)for(const side of[-1,1])for(const d of[200,330,460]){const U=[[0,-1],[1,0],[0,1],[-1,0]][arm];LP.push([CCX+U[0]*d-U[1]*side*60,CCY+U[1]*d+U[0]*side*60])}for(let k=0;k<8;k++){const a=(k*45+22.5)*Math.PI/180;LP.push([CCX+118*Math.cos(a),CCY+118*Math.sin(a)])}
   LP.forEach(([lx,ly])=>{if(!nr(lx,ly))return;E.push([ly,()=>{begin3();cylF(lx,ly,1.2,1.2,0,28,'#3f6a5e',6);cylF(lx,ly,2.6,2.6,28,34,'#3f6a5e',6);sphF(lx,ly,34,3.2,3.2,3.6,'#ffe9a0',0);flush3()}])})}
  if(nr(CCX,CCY))E.push([CCY,()=>{begin3();ecyl(CCX,CCY,38,28,.5,5,'#d8dde5');ecyl(CCX,CCY,32,23,5,6.5,'#7ec8ff');cylF(CCX,CCY,7,8,6.5,17,'#cfd6e0',8);ecyl(CCX,CCY,18,13,17,19,'#d8dde5');ecyl(CCX,CCY,14,10,19,20.5,'#7ec8ff');cylF(CCX,CCY,2.5,3.5,20,34,'#cfd6e0',8);sphF(CCX,CCY,38,4,4,4.5,'#f1f4f8',1);flush3()}]);
- E.push([CCY+312,()=>plane3(CCX,CCY+312,.7)]);
+ E.push([CCY+470,()=>plane3(CCX,CCY+470,.7)]);
  E.push([py,()=>bb(px,py,()=>drawUbini(px,py))]);
  SC.tv.forEach(t=>{const v=VIL.find(q=>q.id===t.id);if(v)E.push([t.y,()=>bb(t.x,t.y,()=>drawVilAt(v,t.x,t.y,t.fl,t.mv,t.ux))])});
- drawEnts(E);textF('✈ 비행기 타는 곳 (A)',CCX,CCY+272,'bold 8px Jua,sans-serif','#fff','rgba(0,0,0,.5)');rcEnd();
+ drawEnts(E);textF('✈ 비행기 타는 곳 (A)',CCX,CCY+425,'bold 8px Jua,sans-serif','#fff','rgba(0,0,0,.5)');rcEnd();
  g.setTransform(dpr,0,0,dpr,0,0);g.font='bold 16px Jua,sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(20,60,120,.6)';g.fillStyle='#fff';g.strokeText('🏙 '+SC.name,vw/2,vh*.12);g.fillText('🏙 '+SC.name,vw/2,vh*.12)}
 function drawPlane(x,y,s,fl){g.save();g.translate(x,y);g.scale(s*(fl||1),s);
  shadow(0,0,34,5);
