@@ -1290,7 +1290,7 @@ function cityUpd(dt,busy){
 function cityAct(){
  for(let i=0;i<CSHOPS.length;i++)if(Math.hypot(SC.x-CPOS[i].dx,SC.y-CPOS[i].dy)<26){const sh=CSHOPS[i];try{beep(520,.07,'triangle',.04)}catch(e){}say(sh.k,[sh.g],()=>cshopPanel(i));return}
  const t=SC.tv.find(q=>Math.hypot(SC.x-q.x,SC.y-q.y)<44);
- if(t){const v=VIL.find(q=>q.id===t.id);if(v){evt('talk',1,v.id);say(v.n,[pick(v.L),'우비니 시티는 정말 신나는 곳이야!']);return}}
+ if(t){const v=VIL.find(q=>q.id===t.id);if(v){evt('talk',1,v.id);say(v.n,Math.random()<.5?[pick(v.L)]:[pick(v.L),pick(['분수대 옆에서 쉬는 중이야~','오늘은 구경만 해도 배불러!','여기 가게들 다 들러 볼 거야.','빵 냄새가 솔솔 나네?','다리가 아플 때까지 걸어 다닐래!','사람이 많아서 눈이 빙글빙글~','쇼핑하고 싶은데 벨이 모자라…','비행기 타고 오길 잘했어!'])]);return}}
  if(SC.y>CCY+400&&Math.abs(SC.x-CCX)<40){openPanel('✈ 비행기','<p>우리 섬으로 돌아갈까요?</p><div class="row"><button class="btn y" data-a="goback">돌아가기</button><button class="btn g" data-a="invno">더 놀기</button></div>','back');return}
  if(Math.hypot(SC.x-CCX,(SC.y-CCY)*1.2)<48){toast('⛲ 분수대에서 물이 졸졸~ 소원을 빌어봐요');return}
  toast('가게 문 앞에서 A를 누르면 들어가요 🏪')}
