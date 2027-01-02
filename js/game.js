@@ -1797,12 +1797,20 @@ function bld3(b){const x=b.x*TS,y=b.y*TS,w=b.w*TS,h=b.h*TS,vh=b.k==='vh',air=b.k
     if(S.hl>=2){boxF(x+w-18,x+w-8,y+h*.35,y+h*.35+10,Hw+3,Hw+rise+10,'#8b5a2b',{late:true});win(x+10,18,Hw*.38,18,n)}
     if(S.hl>=3){cylF(cx,Yf+3,1,1,Hw+rise*.5,Hw+rise*.5+24,'#888',4);face([[cx,Yf+3,Hw+rise*.5+24],[cx+16+Math.sin(T*3)*2,Yf+3,Hw+rise*.5+19],[cx,Yf+3,Hw+rise*.5+14]],'#ff5a8a',null,false,true)}}}
  }
- flush3();
+ const post=[];{const ev=curEv();if(ev){const k=ev.k;
+  if(k==='sum'||k==='chu'||k==='ny'){const yy=Yf+16,zt=40,col=k==='sum'?'#ff7a7a':'#e84a5f';
+   post.push(()=>ln3([x-4,yy,zt],[x+w+4,yy,zt],'#333',1.2));[x-4,x+w+4].forEach(px=>cylF(px,yy,1,1,0,zt+2,'#7a5028',4));
+   for(let i=0;i<w/18;i++){const lx=x+10+i*18;if(lx>x+w)break;post.push(()=>ln3([lx,yy,zt],[lx,yy,zt-5],'#333',1));sphF(lx,yy,zt-12,4.4,4.4,5.8,col,1);cylF(lx,yy,.6,.6,zt-22,zt-18,'#ffd23f',4)}}
+  else if(k==='xmas'){for(let i=0;i<w/10;i++)sphF(x+5+i*10,Yf+2,Hw-5+Math.sin(i)*1.5,2,2,2,['#ff4a5a','#ffd23f','#4aff8a','#6ec5ff'][(i+((T*2)|0))%4],2);
+   [x-10,x+w+10].forEach(tx=>{cylF(tx,Yf+10,1.4,1.4,0,5,'#7a5028',4);sphF(tx,Yf+10,11,9,9,7,'#2f9a4a',1);sphF(tx,Yf+10,20,6.5,6.5,5.5,'#2f9a4a',1);sphF(tx,Yf+10,27,4,4,4,'#2f9a4a',1);sphF(tx,Yf+10,33,2.4,2.4,2.4,'#ffd23f',2);sphF(tx-4,Yf+15,9,1.6,1.6,1.6,'#ffd23f',2);sphF(tx+4,Yf+15,17,1.6,1.6,1.6,'#e84a5f',2)})}
+  else if(k==='hal'){[x-8,x+w+8].forEach(px=>{sphF(px,Yf+10,7,7.5,6.5,6.5,'#f08a2a',1);cylF(px,Yf+10,.9,.9,12,16,'#3a7a2a',4);sphF(px-2.4,Yf+16.4,8,1,.6,1,'#222',2);sphF(px+2.4,Yf+16.4,8,1,.6,1,'#222',2)})}
+  else if(k==='sak'){for(let i=0;i<8;i++)dot3(x+(i*37%w),Yf+6+(i%3)*3,1,2,'rgba(255,176,205,.9)')}}}
+ flush3();post.forEach(f=>f());
  if(vh&&n)dot3(x+w-18,Yf,Hw*.38+10,26,'rgba(255,226,138,.22)');
  {const F='bold 12px Jua,sans-serif',sk='rgba(0,0,0,.35)';
   if(air){text3('✈ '+b.name,cx,Yf+3.6,Hw+4,F,'#fff',sk);text3('H',dxp,Yf+2.6,20,'bold 11px Jua,sans-serif','#fff')}
   else if(!vh){const nm=b.k==='shop'?b.name+'★'.repeat(S.sl-1):b.name;text3(nm,cx,Yf+5.6,Hw-4,F,'#fff',sk);if(b.k==='museum')text3('M',cx,Yf+5.6,Hw+Math.min(Math.min(34,w*.28)*.2,4)+7,'bold 11px Jua,sans-serif','#5b8de8')}}
- bb(cx,Yf,()=>evDecor(x,y,w,h),1)}
+ }
 function shadeW(c){const r=rgbOf(c);return'#'+r.map(v=>Math.round(v*.85).toString(16).padStart(2,'0')).join('')}
 /* 다리 */
 function bridges3(L){const R=420;for(const[key,dir]of BRK){const tx=key%W,ty=key/W|0,x0=tx*TS,y0=ty*TS;if(Math.abs(x0+16-P.x)>R||Math.abs(y0+16-P.y)>R)continue;
@@ -2079,7 +2087,19 @@ function draw0(){
  for(const c of critters)L.push([c.y,c.x,c.y,()=>{const fly=BD[c.k].fly;if(!fly)shadow(c.x,c.y+4,4,1.4);else shadow(c.x,c.y+7,3.5,1.4);drawBug(c.k,c.x,c.y+(fly?Math.sin(T*8+c.ph)*3-3:0),T,c.ph)}]);
  L.push([P.y,P.x,P.y,()=>drawUbini(P.x,P.y)]);
  bridges3(L);
- {const cx=CPX,cy=CPY,bs=L.filter(o=>o[6]);
+ {const cx=CPX,cy=CPY,bl=L.filter(o=>o[6]),nb=bl.length;
+  if(nb>1){const adj=bl.map(()=>[]),dg=new Array(nb).fill(0);
+   for(let i=0;i<nb;i++)for(let j=i+1;j<nb;j++){const[a0,b0,a1,b1]=bl[i][6],[c0,d0,c1,d1]=bl[j][6];let r=0;
+    if(b1<=d0+1)r=cy>=(b1+d0)/2?-1:1;else if(d1<=b0+1)r=cy>=(d1+b0)/2?1:-1;
+    else if(a1<=c0+1)r=cx>=(a1+c0)/2?-1:1;else if(c1<=a0+1)r=cx>=(c1+a0)/2?1:-1;
+    if(r<0){adj[i].push(j);dg[j]++}else if(r>0){adj[j].push(i);dg[i]++}}
+   const ord=[],done=new Array(nb).fill(false),k0=bl.map(o=>o[0]);
+   for(let c=0;c<nb;c++){let bi=-1;for(let i=0;i<nb;i++)if(!done[i]&&dg[i]===0&&(bi<0||k0[i]<k0[bi]))bi=i;
+    if(bi<0){for(let i=0;i<nb;i++)if(!done[i]&&(bi<0||dg[i]<dg[bi]||(dg[i]===dg[bi]&&k0[i]<k0[bi])))bi=i}
+    done[bi]=true;ord.push(bi);for(const j of adj[bi])dg[j]--}
+   const nk=k0.slice();for(const i of ord)for(const j of adj[i])if(!done[j]||ord.indexOf(j)>ord.indexOf(i))nk[j]=Math.max(nk[j],nk[i]+.02);
+   bl.forEach((o,i)=>{o[0]=nk[i]});bl._ord=ord}
+  const bs=bl;
   for(const O of L){if(O[6])continue;const o7=O[0],a0=O[1]-7,a1=O[1]+7,b0=o7-7,b1=o7;let lo=-1e9,hi=1e9;
    for(const B of bs){const[x0,y0,x1,y1]=B[6];let r=0;
     if(b0>=y1-1)r=cy>=y1?1:-1;else if(b1<=y0+1)r=cy<=y0?1:-1;else if(a1<=x0+1)r=cx<=x0?1:-1;else if(a0>=x1-1)r=cx>=x1?1:-1;
