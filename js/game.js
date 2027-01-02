@@ -1256,9 +1256,9 @@ function scAct(){
 
 /* ---------- 우비니 시티: 상점가 ---------- */
 const CCX=500,CCY=300,CRR=190;
-function cityIn(x,y){const dx=x-CCX,dy=y-CCY,d=Math.hypot(dx,dy);return(d<172&&Math.hypot(dx,dy*1.2)>34)||(dy>150&&dy<250&&Math.abs(dx)<24)}
-const CSLOT=Array.from({length:20},(_,m)=>107.5+m*325/19),CSHI=[1,3,5,7,9,11,13,15,17];
-const CPOS=CSHI.map((m,k)=>{const deg=120+k*37.5,a=deg*Math.PI/180,x=CCX+CRR*Math.cos(a),y=CCY+CRR*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);return{x,y,f,deg,w:118,D:54,dx:x+Math.cos(f)*14,dy:y+Math.sin(f)*14}});
+function cityIn(x,y){const dx=x-CCX,dy=y-CCY;if(Math.hypot(dx,dy*1.2)<=40)return false;if(Math.abs(dx)<=92&&Math.abs(dy)<=92)return true;if(Math.abs(dx)<34&&dy>-394&&dy<300)return true;return Math.abs(dy)<34&&Math.abs(dx)<394}
+const CPOS=(()=>{const A=[[0,[[1,0],[-1,0],[1,1],[-1,1],[1,2],[-1,2]]],[1,[[-1,0],[-1,1],[-1,2]]],[2,[[1,0],[-1,0],[1,1],[-1,1]]],[3,[[1,0],[1,1],[1,2]]]],Q=A.map(a=>a[1].map(z=>[a[0],z[0],z[1]])),out=[];for(let r=0;out.length<16;r++)Q.forEach(q=>{if(q[r])out.push(q[r])});
+ return out.map(([arm,side,i])=>{const U=[[0,-1],[1,0],[0,1],[-1,0]][arm],Pp=[-U[1],U[0]],dist=90+50+i*100,x=CCX+U[0]*dist+Pp[0]*side*35,y=CCY+U[1]*dist+Pp[1]*side*35,f=Math.atan2(-Pp[1]*side,-Pp[0]*side);return{x,y,f,w:100,D:54,dx:x+Math.cos(f)*14,dy:y+Math.sin(f)*14}})})();
 const CSHOPS=[
  {n:'꽃집',e:'🌷',roof:'#ff8fb8',wall:'#fff2f7',k:'꽃지니',g:'어서 와요~ 꽃향기 좋죠? 🌷',it:[{e:'🌱',n:'꽃씨 5개',p:150,f:'seed'},{e:'🌳',n:'나무 묘목',p:250,f:'sap'},{e:'🌸',n:'꽃 한 송이',p:90,f:'inv',k:'flower'}]},
  {n:'과일 가게',e:'🍎',roof:'#e8453c',wall:'#fff1e0',k:'과일왕 아저씨',g:'싱싱한 과일이 왔어요! 먹으면 힘이 불끈!',it:[{e:'🍎',n:'사과',p:80,f:'inv',k:'apple'},{e:'🍊',n:'오렌지',p:90,f:'inv',k:'orange'},{e:'🍑',n:'복숭아',p:100,f:'inv',k:'peach'}]},
@@ -1268,8 +1268,15 @@ const CSHOPS=[
  {n:'여행사',e:'🎫',roof:'#5b8de8',wall:'#eef3ff',k:'티켓 아가씨',g:'섬 여행 티켓, 포인트 없이 벨로도 살 수 있어요!',it:[{e:'🎫',n:'섬 여행 티켓',p:1000,f:'tk'}]},
  {n:'빵집',e:'🍞',roof:'#d99a4a',wall:'#fff1dc',k:'빵돌이',g:'갓 구운 빵이에요! 먹으면 힘이 나요~',it:[{e:'🍞',n:'식빵',p:120,f:'msg',m:'🍞 냠냠 폭신폭신!'},{e:'🥐',n:'힘 크루아상',p:350,f:'pw'}]},
  {n:'아이스크림',e:'🍦',roof:'#4fb8d8',wall:'#f0fbff',k:'아이스 언니',g:'시원한 아이스크림 어때요? 🍦',it:[{e:'🍦',n:'바닐라 아이스크림',p:100,f:'msg',m:'🍦 차갑고 달콤해요!'},{e:'🍧',n:'딸기 빙수',p:180,f:'msg',m:'🍧 머리가 띵~ 시원해요!'}]},
- {n:'기념품점',e:'🎁',roof:'#b58cff',wall:'#f6f0ff',k:'선물이 언니',g:'주민 친구에게 줄 선물을 골라 보세요!',it:[{e:'🌰',n:'도토리',p:40,f:'inv',k:'acorn'},{e:'💎',n:'보석',p:900,f:'inv',k:'gem'},{e:'🥬',n:'무',p:140,f:'inv',k:'turnip',nt:1}]}];
-function newCity(){const ids=VIL.map(v=>v.id).sort(()=>Math.random()-.5).slice(0,4);return{type:'city',x:CCX,y:CCY+120,tv:ids.map((id,i)=>({id,x:CCX+[-70,70,-60,80][i],y:CCY+[-60,-50,70,90][i],tx:CCX+[-70,70,-60,80][i],ty:CCY+[-60,-50,70,90][i],w:1+i,fl:1,mv:false,ux:0})),name:'우비니 시티'}}
+ {n:'기념품점',e:'🎁',roof:'#b58cff',wall:'#f6f0ff',k:'선물이 언니',g:'주민 친구에게 줄 선물을 골라 보세요!',it:[{e:'🌰',n:'도토리',p:40,f:'inv',k:'acorn'},{e:'💎',n:'보석',p:900,f:'inv',k:'gem'},{e:'🥬',n:'무',p:140,f:'inv',k:'turnip',nt:1}]},
+ {n:'서점',e:'📚',roof:'#7a5aa8',wall:'#f3eefa',k:'책벌레 사서',g:'조용히~ 재미있는 책이 가득해요 📚',it:[{e:'📖',n:'동화책',p:80,f:'msg',m:'📖 옛날 옛적 우비니가... 두근두근!'},{e:'🔭',n:'별자리 도감',p:150,f:'msg',m:'🔭 밤하늘의 별이 더 잘 보여요!'}]},
+ {n:'장난감 가게',e:'🧸',roof:'#ff7a5a',wall:'#fff3ea',k:'곰돌 사장님',g:'신나는 장난감이 한가득! 🧸',it:[{e:'🧸',n:'곰인형',p:200,f:'msg',m:'🧸 폭신폭신! 꼭 안아 봤어요'},{e:'🪁',n:'연',p:120,f:'msg',m:'🪁 바람을 타고 높이높이~'}]},
+ {n:'미용실',e:'💈',roof:'#e85a8a',wall:'#fff0f5',k:'가위손 언니',g:'머리 스타일 새로 해 볼래요? ✂',it:[{e:'✂',n:'머리 다듬기',p:150,f:'msg',m:'✂ 머리가 찰랑찰랑! 기분 최고!'},{e:'💆',n:'두피 마사지',p:250,f:'msg',m:'💆 어깨까지 시원해졌어요~'}]},
+ {n:'낚시 가게',e:'🎣',roof:'#3a8aa8',wall:'#eaf6fb',k:'낚시왕 할아버지',g:'월척을 노려 봐! 🎣',it:[{e:'🪱',n:'지렁이 미끼',p:60,f:'msg',m:'🪱 오늘은 물고기가 잘 물 것 같아요!'},{e:'🐟',n:'붕어 (구입)',p:150,f:'inv',k:'carp'}]},
+ {n:'보석 가게',e:'💍',roof:'#4a5ab8',wall:'#eef0ff',k:'반짝 사장님',g:'반짝반짝 빛나는 보석이에요 ✨',it:[{e:'💎',n:'보석',p:800,f:'inv',k:'gem'},{e:'🦴',n:'화석',p:450,f:'inv',k:'fossil'}]},
+ {n:'분식집',e:'🍢',roof:'#d8502a',wall:'#fff1e6',k:'떡볶이 이모',g:'뜨끈한 분식 먹고 가요! 🍢',it:[{e:'🍢',n:'어묵 꼬치',p:80,f:'msg',m:'🍢 호호~ 뜨끈하고 맛있어요!'},{e:'🌶',n:'매운 떡볶이 (힘)',p:330,f:'pw'}]},
+ {n:'헬스장',e:'🏋',roof:'#4a4f5c',wall:'#eceef2',k:'근육 코치',g:'운동하면 삽질도 문제없지! 💪',it:[{e:'🥤',n:'단백질 쉐이크 (힘)',p:400,f:'pw'},{e:'🏋',n:'하루 이용권',p:200,f:'msg',m:'🏋 으쌰! 땀이 송글송글 맺혔어요'}]}];
+function newCity(){const ids=VIL.map(v=>v.id).sort(()=>Math.random()-.5).slice(0,4);return{type:'city',x:CCX,y:CCY+130,tv:ids.map((id,i)=>({id,x:CCX+[-70,70,-60,80][i],y:CCY+[-60,-50,70,90][i],tx:CCX+[-70,70,-60,80][i],ty:CCY+[-60,-50,70,90][i],w:1+i,fl:1,mv:false,ux:0})),name:'우비니 시티'}}
 function startFlyCity(){trans(()=>{SC={type:'fly',t:0,dir:1,text:'✈ 우비니 시티로 가는 중...',next:()=>{SC=newCity();P.fx=1;P.fy=0}}})}
 function airMenu(){openPanel('✈ 어디로 갈까요?','<p>🎲 섬 여행: 티켓 1장 (남은 '+S.tk+'장), 새 친구를 만나요</p><p>🏙 우비니 시티: 가게가 가득한 상점가! 무료예요</p><div class="row"><button class="btn y" data-a="fisl">🎲 섬 여행</button><button class="btn y" data-a="fcity">🏙 우비니 시티</button></div><div class="row"><button class="btn g" data-a="flyno">다음에 갈래요</button></div>','dest')}
 function islandTrip(){
@@ -1284,7 +1291,7 @@ function cityAct(){
  for(let i=0;i<CSHOPS.length;i++)if(Math.hypot(SC.x-CPOS[i].dx,SC.y-CPOS[i].dy)<26){const sh=CSHOPS[i];try{beep(520,.07,'triangle',.04)}catch(e){}say(sh.k,[sh.g],()=>cshopPanel(i));return}
  const t=SC.tv.find(q=>Math.hypot(SC.x-q.x,SC.y-q.y)<44);
  if(t){const v=VIL.find(q=>q.id===t.id);if(v){evt('talk',1,v.id);say(v.n,[pick(v.L),'우비니 시티는 정말 신나는 곳이야!']);return}}
- if(SC.y>CCY+200&&Math.abs(SC.x-CCX)<34){openPanel('✈ 비행기','<p>우리 섬으로 돌아갈까요?</p><div class="row"><button class="btn y" data-a="goback">돌아가기</button><button class="btn g" data-a="invno">더 놀기</button></div>','back');return}
+ if(SC.y>CCY+262&&Math.abs(SC.x-CCX)<34){openPanel('✈ 비행기','<p>우리 섬으로 돌아갈까요?</p><div class="row"><button class="btn y" data-a="goback">돌아가기</button><button class="btn g" data-a="invno">더 놀기</button></div>','back');return}
  if(Math.hypot(SC.x-CCX,(SC.y-CCY)*1.2)<48){toast('⛲ 분수대에서 물이 졸졸~ 소원을 빌어봐요');return}
  toast('가게 문 앞에서 A를 누르면 들어가요 🏪')}
 function cshopPanel(i){const sh=CSHOPS[i];let h='<p>💰 '+S.money.toLocaleString()+'벨 · 가방 '+cnt()+'/'+S.cap+'</p>';
@@ -1311,9 +1318,10 @@ function drawCity(){rcBegin(320,192);const px=SC.x,py=SC.y;P.x=px;P.y=py+36;CFX=
  begin3();
  const cs=20,cx0=Math.floor((px-230)/cs),cx1=Math.ceil((px+230)/cs),cy0=Math.floor((py-230)/cs),cy1=Math.ceil((py+120)/cs);
  for(let gx=cx0;gx<cx1;gx++)for(let gy=cy0;gy<cy1;gy++){const x=gx*cs,y=gy*cs,mx=x+cs/2-CCX,my=y+cs/2-CCY,d=Math.hypot(mx,my);let col=null;
-  if(d<46)col='#8d8798';else if(d<54)col='#d8cfbf';else if(d<178){const ch=(gx+gy)&1;col=d<96&&d>=70?(ch?'#a79fb2':'#9a93a6'):ch?'#cfc5b4':'#c4b9a7'}
-  else if(d<200){const ang=(Math.atan2(my,mx)*180/Math.PI+360)%360;if(CPOS.some((c,i)=>Math.abs(((ang-c.deg+540)%360)-180)<19))col=((gx+gy)&1)?'#cfc5b4':'#c4b9a7'}
-  if(!col&&my>150&&my<260&&Math.abs(mx)<26)col=((gx+gy)&1)?'#cfc5b4':'#c4b9a7';
+  const ax=Math.abs(mx),ay=Math.abs(my),ch=(gx+gy)&1;
+  if(d<46)col='#8d8798';else if(d<54)col='#d8cfbf';else if(d<82)col=d>=62&&d<72?(ch?'#a79fb2':'#9a93a6'):ch?'#cfc5b4':'#c4b9a7';
+  else if((ax<36&&my>-400&&my<330)||(ay<36&&ax<400))col=ch?'#cfc5b4':'#c4b9a7';
+  else if(ax<92&&ay<92)col=ch?'#7fcb6d':'#76c465';
   if(col)face([[x,y,.5],[x+cs,y,.5],[x+cs,y+cs,.5],[x,y+cs,.5]],col,[0,0,-20])}
  flush3();
 const E=[],nr=(x,y)=>Math.abs(x-px)<340&&y>py-560&&y<py+150;
@@ -1343,15 +1351,18 @@ const E=[],nr=(x,y)=>Math.abs(x-px)<340&&y>py-560&&y<py+150;
   else for(let r=0;r<Math.floor((H-14)/13);r++){const z=10+r*13;fq(-W2+4,W2-4,z,z+6,'#a9d4f0')}
   if(c.sd%3===0)cylF(c.x-nx*D/2,c.y-ny*D/2,1,.6,H+10,H+34,'#888',5);flush3()};
  const nrt=(x,y)=>Math.abs(x-px)<420&&y>py-620&&y<py+150;
- for(let si=0;si<CPOS.length;si++){const c=CPOS[si];if(nr(c.x,c.y))E.push([c.y+Math.max(0,-Math.sin(c.f)*c.D)*.6-4,()=>bld(CSHOPS[si],c,si,false)])}
- for(let m=0;m<26;m++){const deg=100+m*(325/25)*1,a=deg*Math.PI/180,rr=262,x=CCX+rr*Math.cos(a),y=CCY+rr*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);if(!nrt(x,y)||Math.sin(a)>.55)continue;const c={x,y,f,w:58,D:38,sd:m},H=74+(m*37)%48;E.push([y+Math.max(0,-Math.sin(f)*38)*.6-8,()=>tower(c,H,WC[(m+2)%8],RC[(m*5)%8],true)])}
- for(let m=0;m<30;m++){const deg=95+m*(335/29),a=deg*Math.PI/180,rr=345,x=CCX+rr*Math.cos(a),y=CCY+rr*Math.sin(a),f=Math.atan2(CCY-y,CCX-x);if(!nrt(x,y)||Math.sin(a)>.55)continue;const c={x,y,f,w:70,D:44,sd:m+1},H=130+(m*53)%90;E.push([y+Math.max(0,-Math.sin(f)*44)*.6-12,()=>tower(c,H,['#c9d3e0','#d8cfc0','#b8c6d8','#e0d0d0'][m%4],['#6a7a92','#7a6a5a','#5a6a82','#8a5a5a'][m%4],false)])}
- for(let i=0;i<12;i++){const a=(i*30+15)*Math.PI/180,lx=CCX+160*Math.cos(a),ly=CCY+160*Math.sin(a);if(!nr(lx,ly))continue;E.push([ly,()=>{begin3();cylF(lx,ly,1.2,1.2,0,28,'#3f6a5e',6);cylF(lx,ly,2.6,2.6,28,34,'#3f6a5e',6);sphF(lx,ly,34,3.2,3.2,3.6,'#ffe9a0',0);flush3()}])}
+ for(let si=0;si<CPOS.length;si++){const c=CPOS[si];if(nr(c.x,c.y))E.push([c.y+(Math.abs(Math.cos(c.f))>.7?-c.w/2+4:Math.max(0,-Math.sin(c.f)*c.D)*.6-4),()=>bld(CSHOPS[si],c,si,false)])}
+ {let m=0;for(const qx of[-1,1])for(const qy of[-1,1])for(let a=0;a<4;a++)for(let b=0;b<4;b++,m++){const x=CCX+qx*(135+a*78),y=CCY+qy*(135+b*80);if(!nrt(x,y)||y>CCY+260)continue;const f=Math.atan2(CCY-y,CCX-x),c={x,y,f,w:60,D:40,sd:m},H=80+(m*37)%70;E.push([y-8,()=>tower(c,H,WC[(m+2)%8],RC[(m*5)%8],true)])}}
+ for(let m=0;m<22;m++){const t=m/22*4,side=t|0,u=(t%1)*920-460,x=CCX+[u,460,-u,-460][side],y=CCY+[-460,u,460,-u][side];if(!nrt(x,y)||y>CCY+260)continue;const f=Math.atan2(CCY-y,CCX-x),c={x,y,f,w:80,D:46,sd:m+1},H=150+(m*53)%90;E.push([y-12,()=>tower(c,H,['#c9d3e0','#d8cfc0','#b8c6d8','#e0d0d0'][m%4],['#6a7a92','#7a6a5a','#5a6a82','#8a5a5a'][m%4],false)])}
+ const TRE=(x,y,r)=>E.push([y,()=>{begin3();cylF(x,y,1.6,1.6,0,9,'#8b5a2b',5);sphF(x,y,16,r,r,r*1.1,'#3fae5a',1);sphF(x,y-2,22,r*.7,r*.7,r*.7,'#4fc26a',1);flush3()}]);
+ for(const qx of[-1,1])for(const qy of[-1,1]){[[62,62,9],[48,78,7],[78,48,7]].forEach(([a,b,r])=>{const x=CCX+qx*a,y=CCY+qy*b;if(nr(x,y))TRE(x,y,r)})}
+ {const LP=[];for(let arm=0;arm<4;arm++)for(const side of[-1,1])for(const d of[130,230]){const U=[[0,-1],[1,0],[0,1],[-1,0]][arm];LP.push([CCX+U[0]*d-U[1]*side*30,CCY+U[1]*d+U[0]*side*30])}for(let k=0;k<8;k++){const a=(k*45+22.5)*Math.PI/180;LP.push([CCX+74*Math.cos(a),CCY+74*Math.sin(a)])}
+  LP.forEach(([lx,ly])=>{if(!nr(lx,ly))return;E.push([ly,()=>{begin3();cylF(lx,ly,1.2,1.2,0,28,'#3f6a5e',6);cylF(lx,ly,2.6,2.6,28,34,'#3f6a5e',6);sphF(lx,ly,34,3.2,3.2,3.6,'#ffe9a0',0);flush3()}])})}
  if(nr(CCX,CCY))E.push([CCY,()=>{begin3();ecyl(CCX,CCY,38,28,.5,5,'#d8dde5');ecyl(CCX,CCY,32,23,5,6.5,'#7ec8ff');cylF(CCX,CCY,7,8,6.5,17,'#cfd6e0',8);ecyl(CCX,CCY,18,13,17,19,'#d8dde5');ecyl(CCX,CCY,14,10,19,20.5,'#7ec8ff');cylF(CCX,CCY,2.5,3.5,20,34,'#cfd6e0',8);sphF(CCX,CCY,38,4,4,4.5,'#f1f4f8',1);flush3()}]);
- E.push([CCY+262,()=>plane3(CCX,CCY+262,.7)]);
+ E.push([CCY+312,()=>plane3(CCX,CCY+312,.7)]);
  E.push([py,()=>bb(px,py,()=>drawUbini(px,py))]);
  SC.tv.forEach(t=>{const v=VIL.find(q=>q.id===t.id);if(v)E.push([t.y,()=>bb(t.x,t.y,()=>drawVilAt(v,t.x,t.y,t.fl,t.mv,t.ux))])});
- drawEnts(E);textF('✈ 비행기 타는 곳 (A)',CCX,CCY+212,'bold 8px Jua,sans-serif','#fff','rgba(0,0,0,.5)');rcEnd();
+ drawEnts(E);textF('✈ 비행기 타는 곳 (A)',CCX,CCY+272,'bold 8px Jua,sans-serif','#fff','rgba(0,0,0,.5)');rcEnd();
  g.setTransform(dpr,0,0,dpr,0,0);g.font='bold 16px Jua,sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(20,60,120,.6)';g.fillStyle='#fff';g.strokeText('🏙 '+SC.name,vw/2,vh*.12);g.fillText('🏙 '+SC.name,vw/2,vh*.12)}
 function drawPlane(x,y,s,fl){g.save();g.translate(x,y);g.scale(s*(fl||1),s);
  shadow(0,0,34,5);
